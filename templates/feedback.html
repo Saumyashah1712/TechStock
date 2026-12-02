@@ -1,0 +1,388 @@
+{% extends 'base.html' %}
+
+{% block title %}Feedback | Enterprise Inventory{% endblock %}
+
+{% block content %}
+
+<div class="feedback-page">
+
+    <!-- Page Header -->
+
+    <div class="page-header">
+        <div>
+
+            <span class="section-badge">
+                <i class="bi bi-chat-left-text"></i>
+                Feedback
+            </span>
+
+            <h1>Share Your Feedback</h1>
+
+            <p>
+                Tell us about your experience with the Enterprise Inventory system.
+            </p>
+
+        </div>
+    </div>
+
+
+    <!-- Feedback Card -->
+
+    <div class="feedback-container">
+
+        <div class="feedback-card">
+
+            <div class="feedback-icon">
+                <i class="bi bi-chat-heart"></i>
+            </div>
+
+            <h2>How was your experience?</h2>
+
+            <p class="feedback-subtitle">
+                Your feedback helps us improve the system.
+            </p>
+
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+
+                <!-- Rating -->
+
+
+<!-- Rating -->
+<div class="form-group">
+
+    <label class="feedback-label">
+        Rate Your Experience
+    </label>
+
+    <div class="rating-options">
+
+        {% for value in "54321" %}
+        <label>
+            <input
+                type="radio"
+                name="rating"
+                value="{{ value }}"
+                required
+            >
+            <span>★</span>
+        </label>
+        {% endfor %}
+
+    </div>
+
+    <small class="rating-hint">
+        Select a rating from 1 to 5 stars.
+    </small>
+
+</div>
+
+
+                <!-- Feedback Message -->
+
+                <div class="form-group">
+
+                    <label for="message">
+                        Your Feedback
+                    </label>
+
+                    <textarea
+                        name="message"
+                        id="message"
+                        rows="5"
+                        placeholder="Write your feedback here..."
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- Submit -->
+
+                <button
+                    type="submit"
+                    class="submit-feedback"
+                >
+
+                    <i class="bi bi-send"></i>
+
+                    Submit Feedback
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* =========================================
+   FEEDBACK PAGE
+========================================= */
+
+.feedback-page {
+    width: 100%;
+    padding-bottom: 35px;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.feedback-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.feedback-page .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.feedback-page .page-header h1 {
+    color: #172b4d;
+    font-size: 29px;
+    font-weight: 750;
+    margin: 0 0 7px;
+}
+
+.feedback-page .page-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* =========================================
+   FEEDBACK CONTAINER
+========================================= */
+
+.feedback-page .feedback-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+}
+
+/* =========================================
+   FEEDBACK CARD
+========================================= */
+
+.feedback-page .feedback-card {
+    width: 100%;
+    max-width: 680px;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 14px;
+    padding: 32px 38px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+}
+
+/* =========================================
+   ICON
+========================================= */
+
+.feedback-page .feedback-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    margin-bottom: 17px;
+}
+
+.feedback-page .feedback-card h2 {
+    margin: 0;
+    color: #172b4d;
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.feedback-page .feedback-subtitle {
+    color: #64748b;
+    font-size: 14px;
+    margin: 7px 0 27px;
+}
+
+/* =========================================
+   FORM GROUPS
+========================================= */
+
+.feedback-page .form-group {
+    margin-bottom: 23px;
+}
+
+.feedback-page .feedback-label {
+    display: block;
+    margin-bottom: 10px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* =========================================
+   STAR RATING
+========================================= */
+
+.feedback-page .rating-options {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+}
+
+.feedback-page .rating-options label {
+    cursor: pointer;
+    margin: 0;
+}
+
+.feedback-page .rating-options input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.feedback-page .rating-options span {
+    display: inline-block;
+    font-size: 37px;
+    line-height: 1;
+    color: #d1d5db;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.feedback-page .rating-options label:hover span,
+.feedback-page .rating-options label:hover ~ label span,
+.feedback-page .rating-options label:has(input:checked) span,
+.feedback-page .rating-options label:has(input:checked) ~ label span {
+    color: #f5a623;
+}
+
+.feedback-page .rating-options label:hover span {
+    transform: scale(1.12);
+}
+
+.feedback-page .rating-options input:focus-visible + span {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+
+.feedback-page .rating-hint {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 9px;
+}
+
+/* =========================================
+   TEXTAREA
+========================================= */
+
+.feedback-page .form-group textarea {
+    display: block;
+    width: 100%;
+    min-height: 145px;
+    border: 1px solid #dbe2ea;
+    border-radius: 9px;
+    padding: 13px 15px;
+    background: #ffffff;
+    color: #172b4d;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.feedback-page .form-group textarea::placeholder {
+    color: #9ca3af;
+}
+
+.feedback-page .form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+/* =========================================
+   SUBMIT BUTTON
+========================================= */
+
+.feedback-page .submit-feedback {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-shadow: 0 3px 7px rgba(37, 99, 235, 0.17);
+    transition: all 0.2s ease;
+}
+
+.feedback-page .submit-feedback:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.23);
+}
+
+.feedback-page .submit-feedback i {
+    font-size: 17px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+    .feedback-page .page-header h1 {
+        font-size: 24px;
+    }
+
+    .feedback-page .feedback-card {
+        padding: 25px 20px;
+    }
+
+    .feedback-page .feedback-card h2 {
+        font-size: 20px;
+    }
+
+    .feedback-page .rating-options span {
+        font-size: 33px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

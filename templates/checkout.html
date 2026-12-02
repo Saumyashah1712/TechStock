@@ -1,0 +1,584 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | Enterprise Inventory{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+
+    <header class="checkout-heading">
+        <div>
+            <span class="checkout-eyebrow">ORDER MANAGEMENT</span>
+            <h1><i class="bi bi-bag-check"></i> Checkout</h1>
+            <p>Review your order, confirm delivery details, and choose your payment method.</p>
+        </div>
+        <a href="{% url 'cart' %}" class="btn btn-outline-secondary checkout-back-top">
+            <i class="bi bi-arrow-left"></i> Back to Cart
+        </a>
+    </header>
+
+    <div class="checkout-progress">
+        <div class="checkout-step completed">
+            <span><i class="bi bi-check-lg"></i></span>
+            <div><strong>Shopping Cart</strong><small>Items selected</small></div>
+        </div>
+        <div class="checkout-progress-line"></div>
+        <div class="checkout-step current">
+            <span>2</span>
+            <div><strong>Checkout</strong><small>Delivery and payment</small></div>
+        </div>
+        <div class="checkout-progress-line"></div>
+        <div class="checkout-step">
+            <span>3</span>
+            <div><strong>Confirmation</strong><small>Order summary</small></div>
+        </div>
+    </div>
+
+    <form method="POST" action="{% url 'confirm_order' %}">
+        {% csrf_token %}
+
+        <div class="row g-4 checkout-grid">
+
+            <div class="col-lg-7">
+
+                <!-- Order items -->
+                <section class="checkout-panel">
+                    <div class="checkout-panel-heading">
+                        <div class="checkout-section-icon">
+                            <i class="bi bi-basket2"></i>
+                        </div>
+                        <div>
+                            <h2>Order Summary</h2>
+                            <p>Review the products in your order.</p>
+                        </div>
+                        <span class="checkout-item-count">
+                            {{ cart_items|length }} product{{ cart_items|length|pluralize }}
+                        </span>
+                    </div>
+
+                    <div class="checkout-panel-body">
+                        {% for item in cart_items %}
+                            <div class="checkout-product">
+                                <div class="checkout-product-image">
+                                    {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}"
+                                             alt="{{ item.product.name }}">
+                                    {% elif item.product.static_image %}
+                                        <img src="{% static item.product.static_image %}"
+                                             alt="{{ item.product.name }}">
+                                    {% else %}
+                                        <i class="bi bi-box-seam"></i>
+                                    {% endif %}
+                                </div>
+
+                                <div class="checkout-product-info">
+                                    <h3>{{ item.product.name }}</h3>
+                                    <p>Unit price: ₹{{ item.product.price|floatformat:2 }}</p>
+                                    <span class="checkout-quantity">
+                                        <i class="bi bi-box"></i>
+                                        Quantity: {{ item.quantity }}
+                                    </span>
+                                </div>
+
+                                <div class="checkout-product-total">
+                                    <small>Subtotal</small>
+                                    <strong>₹{{ item.subtotal|floatformat:2 }}</strong>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="checkout-empty">
+                                <i class="bi bi-cart-x"></i>
+                                <h3>Your cart is empty</h3>
+                                <p>Add products to your cart before checking out.</p>
+                                <a href="{% url 'product_list' %}" class="btn btn-primary">
+                                    Browse Products
+                                </a>
+                            </div>
+                        {% endfor %}
+
+                        <div class="checkout-quantity-total">
+                            <span><i class="bi bi-box-seam"></i> Total quantity</span>
+                            <strong>{{ total_quantity }} item(s)</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Delivery details -->
+                <section class="checkout-panel">
+                    <div class="checkout-panel-heading">
+                        <div class="checkout-section-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <div>
+                            <h2>Delivery Details</h2>
+                            <p>Enter the address where your order should be delivered.</p>
+                        </div>
+                    </div>
+
+                    <div class="checkout-panel-body">
+                    {% if saved_addresses %}
+                        <div class="mb-4">
+                            <label for="saved_address_selector" class="form-label">
+                                <i class="bi bi-geo-alt"></i>
+                                Choose a Saved Address
+                            </label>
+
+                            <select id="saved_address_selector" class="form-select">
+                                <option value="">Enter a new address manually</option>
+
+                                {% for saved in saved_addresses %}
+                                    <option
+                                        value="{{ saved.id }}"
+                                        data-name="{{ saved.full_name }}"
+                                        data-phone="{{ saved.phone_number }}"
+                                        data-address="{{ saved.address }}"
+                                        data-city="{{ saved.city }}"
+                                        data-state="{{ saved.state }}"
+                                        data-postal="{{ saved.postal_code }}"
+                                        {% if not checkout_form_data.delivery_name %}
+    {% if default_address.id == saved.id %}
+        selected
+    {% elif not default_address and forloop.first %}
+        selected
+    {% endif %}
+{% endif %}
+                                    >
+                                        {{ saved.full_name }} - {{ saved.city }}
+                                        {% if saved.is_default %}(Default){% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            <small class="text-muted">
+                                Select an address to automatically fill your delivery details.
+                            </small>
+                        </div>
+                    {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="delivery_name" class="form-label">Full Name</label>
+                               <input type="text" name="delivery_name" id="delivery_name"
+                                    class="form-control" maxlength="150"
+                                    autocomplete="name"
+                                    value="{{ checkout_form_data.delivery_name|default:'' }}"
+                                    required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="delivery_phone" class="form-label">Mobile Number</label>
+                                <input type="tel" name="delivery_phone" id="delivery_phone"
+                                       class="form-control" minlength="10" maxlength="20"
+                                       pattern="[0-9+\-\s()]{10,20}" value="{{ checkout_form_data.delivery_phone|default:'' }}"
+                                       title="Enter a valid mobile number."
+                                       autocomplete="tel" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="delivery_address" class="form-label">Complete Address</label>
+                                <textarea name="delivery_address" id="delivery_address"
+                                          class="form-control" rows="3"
+                                          autocomplete="street-address" required>{{ checkout_form_data.delivery_address|default:'' }}</textarea>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="delivery_city" class="form-label">City</label>
+                                <input type="text" name="delivery_city" id="delivery_city"
+                                       class="form-control" maxlength="50" value="{{ checkout_form_data.delivery_city|default:'' }}"
+                                       autocomplete="address-level2" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="delivery_state" class="form-label">State</label>
+                                <input type="text" name="delivery_state" id="delivery_state"
+                                       class="form-control" maxlength="50" value="{{ checkout_form_data.delivery_state|default:'' }}"
+                                       autocomplete="address-level1" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="delivery_postal_code" class="form-label">PIN Code</label>
+                                <input type="text" name="delivery_postal_code"
+                                       id="delivery_postal_code" class="form-control"
+                                       maxlength="6" inputmode="numeric" value="{{ checkout_form_data.delivery_postal_code|default:'' }}"
+                                       pattern="[0-9]{6}"
+                                       title="Enter a valid 6-digit PIN code."
+                                       autocomplete="postal-code" required>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="col-12 mt-2">
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="save_address"
+                            id="save_address"
+                            value="yes"
+                        >
+
+                        <label class="form-check-label" for="save_address">
+                            <i class="bi bi-bookmark-plus"></i>
+                            Save this address to My Account for future orders
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Payment selection -->
+                <section class="checkout-panel">
+                    <div class="checkout-panel-heading">
+                        <div class="checkout-section-icon">
+                            <i class="bi bi-credit-card"></i>
+                        </div>
+                        <div>
+                            <h2>Payment Method</h2>
+                            <p>Choose how you would like to pay.</p>
+                        </div>
+                    </div>
+
+                    <div class="checkout-panel-body">
+                        <label class="checkout-payment-option" for="payment_cod">
+                            <input class="form-check-input" type="radio"
+                                   name="payment_method" id="payment_cod"
+                                   value="COD" required {% if checkout_form_data.payment_method == 'COD' or not checkout_form_data.payment_method %}checked{% endif %}>
+                            <span class="checkout-payment-icon cod-icon">
+                                <i class="bi bi-cash-coin"></i>
+                            </span>
+                            <span class="checkout-payment-copy">
+                                <strong>Cash on Delivery</strong>
+                                <small>Pay when your order arrives.</small>
+                            </span>
+                            <span class="checkout-payment-badge">Available</span>
+                        </label>
+
+                        <label class="checkout-payment-option" for="payment_online">
+                            <input class="form-check-input" type="radio"
+                                   name="payment_method" id="payment_online"
+                                   value="ONLINE" required {% if checkout_form_data.payment_method == 'ONLINE' %}checked{% endif %}>
+                            <span class="checkout-payment-icon online-icon">
+                                <i class="bi bi-phone"></i>
+                            </span>
+                            <span class="checkout-payment-copy">
+                                <strong>Online Payment</strong>
+                                <small>Pay securely using UPI, Cards, Net Banking and more.</small>
+                            </span>
+                            <span class="checkout-payment-badge demo-badge">Razorpay Test Mode</span>
+                        </label>
+
+                        <p class="checkout-demo-note">
+                            <i class="bi bi-info-circle"></i>
+                            Razorpay Test Mode is enabled. Use test payment details to simulate transactions. No real money will be deducted.
+                        </p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Order total -->
+            <div class="col-lg-5">
+                <aside class="checkout-total-panel">
+                    <div class="checkout-total-heading">
+                        <span class="checkout-eyebrow">YOUR ORDER</span>
+                        <h2>Payment Summary</h2>
+                        <p>Review the total before placing your order.</p>
+                    </div>
+
+                    <div class="checkout-total-body">
+                        <div class="checkout-total-row">
+                            <span>Product types</span>
+                            <strong>{{ cart_items|length }}</strong>
+                        </div>
+
+                        <div class="checkout-total-row">
+                            <span>Total quantity</span>
+                            <strong>{{ total_quantity }} item(s)</strong>
+                        </div>
+
+                        <div class="checkout-total-row">
+                            <span>Subtotal</span>
+                            <strong>₹{{ total|floatformat:2 }}</strong>
+                        </div>
+
+                        <!-- Coupon Application -->
+<div class="checkout-coupon-section">
+    <label for="coupon_code" class="form-label">
+        <i class="bi bi-tag"></i> Have a coupon code?
+    </label>
+
+    <div class="input-group">
+        <input
+            type="text"
+            name="coupon_code"
+            id="coupon_code"
+            class="form-control"
+            placeholder="Enter coupon code"
+            value="{{ coupon_code }}"
+            maxlength="50"
+        >
+
+        <button
+            type="submit"
+            id="apply-coupon-btn"
+            class="btn btn-primary"
+            formaction="{% url 'apply_coupon' %}"
+            formmethod="POST"
+            formnovalidate
+        >
+            Apply
+        </button>
+    </div>
+</div>
+                        <div id="coupon-message" class="mt-2" role="status" aria-live="polite"></div>
+
+                        <div class="mt-3">
+    <button type="button"
+            class="btn btn-outline-primary btn-sm"
+            id="toggle-coupons">
+        <i class="bi bi-tags"></i> View Available Coupons & Offers
+    </button>
+</div>
+
+<div id="available-coupons-list" class="mt-3" hidden>
+
+    {% for coupon in available_coupons %}
+        <div class="card mb-2 p-3">
+
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6 class="mb-1">{{ coupon.code }}</h6>
+
+                    {% if coupon.bank_name %}
+                        <span class="badge bg-info text-dark">
+                            {{ coupon.bank_name }}
+                        </span>
+                    {% else %}
+                        <span class="badge bg-success">General Offer</span>
+                    {% endif %}
+
+                    <p class="mb-1 mt-2">
+                        {{ coupon.description|default:"Special discount offer" }}
+                    </p>
+
+                    <small class="text-muted">
+                        {% if coupon.discount_type == 'PERCENTAGE' %}
+                            {{ coupon.discount_value }}% OFF
+                        {% else %}
+                            ₹{{ coupon.discount_value }} OFF
+                        {% endif %}
+
+                        | Minimum order: ₹{{ coupon.minimum_order_amount }}
+
+                        {% if coupon.maximum_discount %}
+                            | Maximum discount: ₹{{ coupon.maximum_discount }}
+                        {% endif %}
+                    </small>
+                </div>
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary apply-offer-btn"
+                        data-code="{{ coupon.code }}">
+                    Apply
+                </button>
+            </div>
+
+        </div>
+    {% empty %}
+        <p class="text-muted">No active offers available currently.</p>
+    {% endfor %}
+
+</div>
+                        
+                        {% if coupon_code %}
+                            <div class="checkout-total-row" id="coupon-discount-row">
+                                <span>Coupon (<span id="applied-coupon-code">{{ coupon_code }}</span>)</span>
+                                <strong class="text-success" id="discount-amount">
+                                    - ₹{{ discount_amount|floatformat:2 }}
+                                </strong>
+                            </div>
+                        {% else %}
+                            <div class="checkout-total-row" id="coupon-discount-row" style="display: none;">
+                                <span>Coupon (<span id="applied-coupon-code"></span>)</span>
+                                <strong class="text-success" id="discount-amount"></strong>
+                            </div>
+                        {% endif %}
+
+                        <div class="checkout-total-row">
+                            <span>Delivery charges</span>
+                            <strong class="checkout-free">FREE</strong>
+                        </div>
+
+                        <div class="checkout-total-divider"></div>
+
+                        <div class="checkout-payable">
+                            <span>Total Payable</span>
+                            <strong id="final-total">₹{{ final_total|floatformat:2 }}</strong>
+                        </div>
+
+                        <button type="submit" class="btn btn-success checkout-submit">
+                            Continue to Place Order
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+
+                        <a href="{% url 'cart' %}" class="btn btn-outline-secondary checkout-return">
+                            <i class="bi bi-arrow-left"></i> Return to Cart
+                        </a>
+
+                        <div class="checkout-trust-note">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Review your delivery details before submitting your order.</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const applyButton = document.getElementById('apply-coupon-btn');
+    const checkoutForm = applyButton.closest('form');
+
+    const toggleCoupons = document.getElementById('toggle-coupons');
+    const couponsList = document.getElementById('available-coupons-list');
+
+    // Show and hide available coupons
+    toggleCoupons.addEventListener('click', function () {
+
+        couponsList.hidden = !couponsList.hidden;
+
+        toggleCoupons.innerHTML = couponsList.hidden
+            ? '<i class="bi bi-tags"></i> View Available Coupons & Offers'
+            : '<i class="bi bi-tags"></i> Hide Available Coupons & Offers';
+    });
+
+    // Apply a coupon from the available offers
+    document.querySelectorAll('.apply-offer-btn').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            document.getElementById('coupon_code').value =
+                button.dataset.code;
+
+            applyButton.click();
+        });
+    });
+
+    // Apply coupon using AJAX
+    applyButton.addEventListener('click', async function (event) {
+
+        event.preventDefault();
+
+        const messageBox = document.getElementById('coupon-message');
+
+        messageBox.textContent = 'Applying coupon...';
+        messageBox.className = 'mt-2 text-muted';
+
+        applyButton.disabled = true;
+
+        try {
+
+            const response = await fetch(applyButton.formAction, {
+                method: 'POST',
+                body: new FormData(checkoutForm),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+
+            messageBox.textContent = data.message;
+
+            if (!response.ok || !data.success) {
+                messageBox.className = 'mt-2 text-danger';
+                return;
+            }
+
+            messageBox.className = 'mt-2 text-success';
+
+            document.getElementById('coupon-discount-row').style.display = 'flex';
+
+            document.getElementById('applied-coupon-code').textContent =
+                data.coupon_code;
+
+            document.getElementById('discount-amount').textContent =
+                '- ₹' + Number(data.discount_amount).toFixed(2);
+
+            document.getElementById('final-total').textContent =
+                '₹' + Number(data.final_total).toFixed(2);
+
+        } catch (error) {
+
+            messageBox.textContent =
+                'Something went wrong. Please try again.';
+
+            messageBox.className = 'mt-2 text-danger';
+
+        } finally {
+
+            applyButton.disabled = false;
+        }
+    });
+
+
+    // Populate delivery details from a saved address
+    const addressSelector = document.getElementById(
+        'saved_address_selector'
+    );
+
+    if (addressSelector) {
+
+        function fillDeliveryAddress() {
+
+            const selectedOption =
+                addressSelector.options[addressSelector.selectedIndex];
+
+            if (!selectedOption.value) {
+                document.getElementById('delivery_name').value = '';
+                document.getElementById('delivery_phone').value = '';
+                document.getElementById('delivery_address').value = '';
+                document.getElementById('delivery_city').value = '';
+                document.getElementById('delivery_state').value = '';
+                document.getElementById('delivery_postal_code').value = '';
+                return;
+            }
+
+            document.getElementById('delivery_name').value =
+                selectedOption.dataset.name;
+
+            document.getElementById('delivery_phone').value =
+                selectedOption.dataset.phone;
+
+            document.getElementById('delivery_address').value =
+                selectedOption.dataset.address;
+
+            document.getElementById('delivery_city').value =
+                selectedOption.dataset.city;
+
+            document.getElementById('delivery_state').value =
+                selectedOption.dataset.state;
+
+            document.getElementById('delivery_postal_code').value =
+                selectedOption.dataset.postal;
+        }
+
+        addressSelector.addEventListener(
+            'change',
+            fillDeliveryAddress
+        );
+
+        // Automatically populate the default address
+        if (addressSelector.value) {
+            fillDeliveryAddress();
+        }
+    }
+
+});
+</script>
+
+{% endblock %}

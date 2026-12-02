@@ -1,0 +1,1146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | Product Details{% endblock %}
+
+{% block content %}
+<div class="product-detail-page">
+
+    <!-- Page heading -->
+    <div class="product-page-heading">
+        <div>
+            <span class="product-eyebrow">PRODUCT CATALOG</span>
+            <h1>Product Details</h1>
+            <p>Explore product information and customer experiences.</p>
+        </div>
+
+        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Products
+        </a>
+    </div>
+
+    <!-- Product information -->
+    <section class="product-detail-card">
+        <div class="product-detail-image">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% elif product.static_image %}
+                <img src="{% static product.static_image %}" alt="{{ product.name }}">
+            {% else %}
+                <div class="product-image-placeholder">
+                    <i class="bi bi-box-seam"></i>
+                    <span>No product image available</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="product-detail-info">
+            <span class="product-eyebrow">PRODUCT OVERVIEW</span>
+            <h2>{{ product.name }}</h2>
+
+            <p class="product-description">
+                {{ product.description|default:"No description available for this product." }}
+            </p>
+
+            <div class="product-price">
+                ₹{{ product.price|floatformat:2 }}
+            </div>
+
+            <div class="product-stock">
+                {% if product.quantity > 0 %}
+                    <span class="stock-indicator in-stock"></span>
+                    <span>{{ product.quantity }} units available</span>
+                {% else %}
+                    <span class="stock-indicator out-of-stock"></span>
+                    <span>Currently out of stock</span>
+                {% endif %}
+            </div>
+
+            <div class="product-detail-actions">
+
+    {% if product.quantity > 0 %}
+
+        <form method="POST"
+              action="{% url 'add_to_cart' product.id %}"
+              class="detail-cart-form">
+
+            {% csrf_token %}
+
+            <div class="quantity-selector">
+                <label for="productQuantity">Quantity</label>
+
+                <input
+                    type="number"
+                    id="productQuantity"
+                    name="quantity"
+                    value="1"
+                    min="1"
+                    max="{{ product.quantity }}"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="detail-add-cart">
+                <i class="bi bi-cart-plus"></i>
+                Add to Cart
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <button class="detail-add-cart" disabled>
+            <i class="bi bi-x-circle"></i>
+            Out of Stock
+        </button>
+
+    {% endif %}
+
+</div>
+        </div>
+    </section>
+
+    <!-- Customer reviews -->
+   
+    <section class="customer-reviews">
+        <div class="reviews-heading">
+            <div>
+                <span class="reviews-eyebrow">CUSTOMER FEEDBACK</span>
+                <h2>Customer Reviews</h2>
+                <p>See what our customers think about this product.</p>
+            </div>
+
+            <div class="reviews-summary">
+                <div class="average-rating">
+                    {{ average_rating|floatformat:1 }}
+                    <i class="bi bi-star-fill"></i>
+                </div>
+
+                <div class="rating-stars">
+                    {% for star in "12345" %}
+                        {% if forloop.counter <= average_rating %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <span>
+                    {{ total_reviews }}
+                    review{{ total_reviews|pluralize }}
+                </span>
+            </div>
+        </div>
+
+        {% if reviews %}
+            <div class="review-list">
+                {% for review in reviews %}
+                    <article class="customer-review-card">
+                        <div class="review-top">
+                            <div class="reviewer-info">
+                                <div class="reviewer-avatar">
+                                    {{ review.user.username|first|upper }}
+                                </div>
+
+                                <div>
+                                    <h3>{{ review.user.username }}</h3>
+                                    <span class="review-date">
+                                        <i class="bi bi-calendar3"></i>
+                                        {{ review.created_at|date:"d M Y" }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="individual-rating"
+                                aria-label="{{ review.rating }} out of 5 stars">
+                                {% for star in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span>{{ review.rating }}/5</span>
+                            </div>
+                        </div>
+
+                        <p class="review-message">{{ review.review }}</p>
+
+                        {% if review.user_id == request.user.id %}
+                            <div class="review-actions">
+                                <a href="{% url 'edit_product_review' review.id %}"
+                                class="review-edit-btn">
+                                    <i class="bi bi-pencil"></i> Edit review
+                                </a>
+
+                                <form method="post"
+                                    action="{% url 'delete_product_review' review.id %}"
+                                    onsubmit="return confirm('Are you sure you want to delete your review?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="review-delete-btn">
+                                        <i class="bi bi-trash"></i> Delete review
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-reviews">
+                <i class="bi bi-chat-square-heart"></i>
+                <h3>No reviews yet</h3>
+                <p>Be the first customer to share your experience with this product.</p>
+            </div>
+        {% endif %}
+    </section>
+
+
+    <!-- Review form -->
+    {% if has_purchased %}
+        <section class="write-review-card">
+            <div class="write-review-heading">
+                <div class="write-review-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+
+                <div>
+                    <h2>{% if existing_review %}Update Your Review{% else %}Write a Review{% endif %}</h2>
+                    <p>Share your honest experience with other customers.</p>
+                </div>
+            </div>
+
+            <form method="POST"
+                  action="{% url 'add_product_review' product.id %}"
+                  class="product-review-form">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label for="rating" class="form-label">Your Rating</label>
+                    <select name="rating" id="rating" class="form-select" required>
+                        <option value="">Select a rating</option>
+                        {% for value, label in product_review_rating_choices %}
+                            <option value="{{ value }}"
+                                {% if existing_review and existing_review.rating == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label for="review" class="form-label">Your Review</label>
+                    <textarea name="review" id="review"
+                              class="form-control" rows="5"
+                              placeholder="What did you like about this product? How was your experience?"
+                              required>{% if existing_review %}{{ existing_review.review }}{% endif %}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send"></i>
+                    {% if existing_review %}Update Review{% else %}Submit Review{% endif %}
+                </button>
+            </form>
+        </section>
+    {% else %}
+        <div class="review-purchase-notice">
+            <i class="bi bi-info-circle"></i>
+            <div>
+                <strong>Purchase required to review</strong>
+                <p>You must have an eligible order for this product before submitting a review.</p>
+            </div>
+        </div>
+    {% endif %}
+
+
+    <!-- RELATED PRODUCTS -->
+    {% if related_products %}
+        <section class="related-products-section">
+
+            <div class="related-products-heading">
+                <div>
+                    <span class="product-eyebrow">YOU MAY ALSO LIKE</span>
+                    <h2>Related Products</h2>
+                    <p>Explore more products from the same category.</p>
+                </div>
+
+                <a href="{% url 'product_list' %}" class="related-view-all">
+                    View All Products <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="related-products-grid">
+                {% for related in related_products %}
+                    <article class="related-product-card">
+
+                        <a href="{% url 'product_detail' related.id %}"
+                           class="related-product-image">
+
+                            {% if related.image %}
+                                <img src="{{ related.image.url }}" alt="{{ related.name }}">
+                            {% elif related.static_image %}
+                                <img src="{% static related.static_image %}" alt="{{ related.name }}">
+                            {% else %}
+                                <i class="bi bi-box-seam"></i>
+                            {% endif %}
+
+                        </a>
+
+                        <div class="related-product-info">
+                            <h3>
+                                <a href="{% url 'product_detail' related.id %}">
+                                    {{ related.name }}
+                                </a>
+                            </h3>
+
+                            <div class="related-product-price">
+                                ₹{{ related.price|floatformat:2 }}
+                            </div>
+
+                            {% if related.quantity > 0 %}
+                                <span class="related-stock available">
+                                    <i class="bi bi-check-circle-fill"></i> In Stock
+                                </span>
+                            {% else %}
+                                <span class="related-stock unavailable">
+                                    Out of Stock
+                                </span>
+                            {% endif %}
+
+                            <a href="{% url 'product_detail' related.id %}"
+                               class="related-view-details">
+                                View Details
+                            </a>
+                        </div>
+
+                    </article>
+                {% endfor %}
+            </div>
+
+        </section>
+    {% endif %}
+
+</div>
+
+<style>
+/* ==========================================
+   TECHSTOCK PRODUCT DETAIL PAGE
+========================================== */
+
+.product-detail-page {
+    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 10px 5px 35px;
+    color: #172033;
+}
+
+/* PAGE HEADING */
+
+.product-page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px 20px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.product-eyebrow,
+.reviews-eyebrow {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.product-page-heading h1 {
+    margin: 0;
+    color: #111827;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.product-page-heading p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.product-page-heading > a {
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+/* MAIN PRODUCT CARD */
+
+.product-detail-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 30px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+}
+
+/* PRODUCT IMAGE */
+
+.product-detail-image {
+    min-width: 0;
+    min-height: 320px;
+    max-height: 390px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #edf0f3;
+    border-radius: 10px;
+}
+
+.product-detail-image img {
+    width: 100%;
+    height: 330px;
+    object-fit: contain;
+}
+
+.product-image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.product-image-placeholder i {
+    font-size: 65px;
+}
+
+/* PRODUCT INFORMATION */
+
+.product-detail-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-width: 0;
+    padding: 5px 5px 5px 0;
+}
+
+.product-detail-info h2 {
+    margin: 5px 0 12px;
+    color: #172033;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.product-description {
+    margin: 0 0 15px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.product-detail-info .product-price {
+    margin: 5px 0 12px;
+    color: #1d4ed8;
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.product-stock {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 20px;
+    padding: 11px 13px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stock-indicator {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.stock-indicator.in-stock {
+    background: #16a34a;
+}
+
+.stock-indicator.out-of-stock {
+    background: #dc2626;
+}
+
+/* PRODUCT ACTIONS */
+
+.product-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.product-detail-actions .btn {
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* REVIEWS SECTION */
+
+.customer-reviews {
+    margin-top: 25px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.reviews-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.reviews-heading h2 {
+    margin: 3px 0 5px;
+    color: #172033;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.reviews-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* RATING SUMMARY */
+
+.reviews-summary {
+    min-width: 115px;
+    padding: 12px 16px;
+    text-align: center;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 9px;
+}
+
+.average-rating {
+    color: #b7791f;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.average-rating i {
+    font-size: 17px;
+}
+
+.rating-stars {
+    color: #f59e0b;
+    font-size: 12px;
+}
+
+.reviews-summary > span {
+    display: block;
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+/* REVIEW LIST */
+
+.review-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    margin-top: 18px;
+}
+
+.customer-review-card {
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    transition: .2s ease;
+}
+
+.customer-review-card:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .05);
+}
+
+.review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.reviewer-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.reviewer-avatar {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.reviewer-info h3 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.review-date {
+    display: block;
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.individual-rating {
+    color: #f59e0b;
+    font-size: 12px;
+}
+
+.individual-rating span {
+    margin-left: 3px;
+    color: #64748b;
+    font-weight: 650;
+}
+
+.review-message {
+    margin: 13px 0 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* REVIEW ACTIONS */
+
+.review-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 13px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.review-actions form {
+    margin: 0;
+}
+
+.review-edit-btn,
+.review-delete-btn {
+    padding: 0;
+    background: none;
+    border: none;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.review-edit-btn {
+    color: #2563eb;
+}
+
+.review-delete-btn {
+    color: #dc2626;
+}
+
+/* EMPTY REVIEWS */
+
+.no-reviews {
+    padding: 35px 15px;
+    text-align: center;
+}
+
+.no-reviews > i {
+    color: #94a3b8;
+    font-size: 38px;
+}
+
+.no-reviews h3 {
+    margin: 10px 0 5px;
+    color: #334155;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.no-reviews p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* WRITE REVIEW */
+
+.write-review-card {
+    margin-top: 22px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.write-review-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.write-review-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dbeafe;
+    color: #2563eb;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.write-review-heading h2 {
+    margin: 0;
+    color: #172033;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.write-review-heading p {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.product-review-form {
+    max-width: 750px;
+}
+
+.product-review-form .form-label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.product-review-form .form-control,
+.product-review-form .form-select {
+    padding: 10px 12px;
+    border-color: #dbe1e8;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.product-review-form .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* PURCHASE NOTICE */
+
+.review-purchase-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 16px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+    color: #1d4ed8;
+}
+
+.review-purchase-notice > i {
+    font-size: 19px;
+}
+
+.review-purchase-notice strong {
+    font-size: 13px;
+}
+
+.review-purchase-notice p {
+    margin: 4px 0 0;
+    color: #475569;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .product-detail-card {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        padding: 16px;
+    }
+
+    .product-detail-image {
+        min-height: 280px;
+    }
+
+    .product-detail-image img {
+        height: 260px;
+    }
+
+    .product-detail-info h2 {
+        font-size: 22px;
+    }
+
+    .review-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .product-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .product-detail-card {
+        grid-template-columns: 1fr;
+    }
+
+    .product-detail-image {
+        min-height: 230px;
+        max-height: 280px;
+    }
+
+    .product-detail-image img {
+        height: 230px;
+    }
+
+    .product-detail-info {
+        padding: 5px;
+    }
+
+    .product-detail-info h2 {
+        font-size: 21px;
+    }
+
+    .reviews-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .reviews-summary {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .customer-reviews,
+    .write-review-card {
+        padding: 15px;
+    }
+}
+
+
+/* PRODUCT DETAIL CART ACTIONS */
+
+.product-detail-actions {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.detail-cart-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.quantity-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.quantity-selector label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.quantity-selector input {
+    width: 95px;
+    height: 44px;
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.quantity-selector input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.detail-add-cart {
+    min-width: 175px;
+    height: 44px;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: none;
+    border-radius: 7px;
+    background: #f59e0b;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.detail-add-cart:hover:not(:disabled) {
+    background: #fbbf24;
+    transform: translateY(-1px);
+}
+
+.detail-add-cart:disabled {
+    background: #9ca3af;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+@media (max-width: 480px) {
+    .detail-cart-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .quantity-selector input {
+        width: 100%;
+    }
+
+    .detail-add-cart {
+        width: 100%;
+    }
+}
+
+
+/* RELATED PRODUCTS */
+
+.related-products-section {
+    margin-top: 25px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.related-products-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.related-products-heading h2 {
+    margin: 3px 0 5px;
+    color: #172033;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.related-products-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.related-view-all {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.related-view-all:hover {
+    color: #1d4ed8;
+}
+
+.related-products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.related-product-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    background: #ffffff;
+    transition: .2s ease;
+}
+
+.related-product-card:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .07);
+    transform: translateY(-2px);
+}
+
+.related-product-image {
+    height: 135px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background: #f8fafc;
+    text-decoration: none;
+}
+
+.related-product-image img {
+    width: 100%;
+    height: 115px;
+    object-fit: contain;
+}
+
+.related-product-image > i {
+    color: #94a3b8;
+    font-size: 42px;
+}
+
+.related-product-info {
+    padding: 12px;
+}
+
+.related-product-info h3 {
+    min-height: 36px;
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.related-product-info h3 a {
+    color: #172033;
+    text-decoration: none;
+}
+
+.related-product-info h3 a:hover {
+    color: #2563eb;
+}
+
+.related-product-price {
+    margin-bottom: 7px;
+    color: #1d4ed8;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.related-stock {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.related-stock.available {
+    color: #15803d;
+}
+
+.related-stock.unavailable {
+    color: #dc2626;
+}
+
+.related-view-details {
+    display: block;
+    padding: 8px;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.related-view-details:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+@media (max-width: 900px) {
+    .related-products-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .related-products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .related-products-section {
+        padding: 14px;
+    }
+
+    .related-products-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 350px) {
+    .related-products-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+{% endblock %}

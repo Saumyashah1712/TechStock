@@ -1,0 +1,1513 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | Enterprise Inventory{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-wrapper">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="dashboard-header">
+
+        <div>
+            <span class="dashboard-badge">
+                <i class="bi bi-speedometer2"></i>
+                Overview
+            </span>
+
+            <h1>Welcome to your Dashboard 👋</h1>
+
+            <p>
+                Monitor your inventory, vendors and orders from one place.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- ================= MAIN STATISTICS ================= -->
+
+    <div class="stats-grid">
+
+        <!-- Products -->
+
+        <div class="dashboard-stat blue">
+
+            <div class="stat-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div class="stat-content">
+
+                <span>Total Products</span>
+
+                <h2>{{ total_products }}</h2>
+
+                <small>
+                    Products in inventory
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Categories -->
+
+        <div class="dashboard-stat purple">
+
+            <div class="stat-icon">
+                <i class="bi bi-grid-3x3-gap"></i>
+            </div>
+
+            <div class="stat-content">
+
+                <span>Total Categories</span>
+
+                <h2>{{ total_categories }}</h2>
+
+                <small>
+                    Product categories
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Vendors -->
+
+        <div class="dashboard-stat green">
+
+            <div class="stat-icon">
+                <i class="bi bi-truck"></i>
+            </div>
+
+            <div class="stat-content">
+
+                <span>Total Vendors</span>
+
+                <h2>{{ total_vendors }}</h2>
+
+                <small>
+                    Registered suppliers
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Orders -->
+
+        <div class="dashboard-stat orange">
+
+            <div class="stat-icon">
+                <i class="bi bi-cart-check"></i>
+            </div>
+
+            <div class="stat-content">
+
+                <span>Total Orders</span>
+
+                <h2>{{ total_orders }}</h2>
+
+                <small>
+                    Orders received
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= INVENTORY + ORDER OVERVIEW ================= -->
+
+    <div class="dashboard-two-column">
+
+
+        <!-- INVENTORY HEALTH -->
+
+        <div class="dashboard-card">
+
+            <div class="card-heading">
+
+                <div>
+
+                    <h3>
+                        <i class="bi bi-bar-chart-line"></i>
+                        Inventory Health
+                    </h3>
+
+                    <p>
+                        Current stock condition
+                    </p>
+
+                </div>
+
+                <span class="heading-icon blue-icon">
+                    <i class="bi bi-boxes"></i>
+                </span>
+
+            </div>
+
+
+            <div class="inventory-item">
+
+                <div class="inventory-label">
+
+                    <span>
+                        <i class="bi bi-check-circle-fill in-stock-icon"></i>
+                        In Stock
+                    </span>
+
+                    <strong>
+                        {{ in_stock_products }}
+                    </strong>
+
+                </div>
+
+                <div class="progress-bar">
+                    <div
+                        class="progress-fill green-fill"
+                        style="width:
+                        {% if total_products %}
+                            {% widthratio in_stock_products total_products 100 %}
+                        {% else %}
+                            0
+                        {% endif %}%;">
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="inventory-item">
+
+                <div class="inventory-label">
+
+                    <span>
+                        <i class="bi bi-exclamation-circle-fill low-stock-icon"></i>
+                        Low Stock
+                    </span>
+
+                    <strong>
+                        {{ low_stock_products }}
+                    </strong>
+
+                </div>
+
+                <div class="progress-bar">
+                    <div
+                        class="progress-fill orange-fill"
+                        style="width:
+                        {% if total_products %}
+                            {% widthratio low_stock_products total_products 100 %}
+                        {% else %}
+                            0
+                        {% endif %}%;">
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="inventory-item">
+
+                <div class="inventory-label">
+
+                    <span>
+                        <i class="bi bi-x-circle-fill out-stock-icon"></i>
+                        Out of Stock
+                    </span>
+
+                    <strong>
+                        {{ out_of_stock_products }}
+                    </strong>
+
+                </div>
+
+                <div class="progress-bar">
+                    <div
+                        class="progress-fill red-fill"
+                        style="width:
+                        {% if total_products %}
+                            {% widthratio out_of_stock_products total_products 100 %}
+                        {% else %}
+                            0
+                        {% endif %}%;">
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Inventory summary -->
+
+            <div class="inventory-summary">
+
+                <div>
+                    <span class="summary-dot green-dot"></span>
+                    Healthy
+                </div>
+
+                <div>
+                    <span class="summary-dot orange-dot"></span>
+                    Attention
+                </div>
+
+                <div>
+                    <span class="summary-dot red-dot"></span>
+                    Critical
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ORDER OVERVIEW -->
+
+        <div class="dashboard-card">
+
+            <div class="card-heading">
+
+                <div>
+
+                    <h3>
+                        <i class="bi bi-receipt"></i>
+                        Order Overview
+                    </h3>
+
+                    <p>
+                        Current order status
+                    </p>
+
+                </div>
+
+                <span class="heading-icon purple-icon">
+                    <i class="bi bi-clipboard-data"></i>
+                </span>
+
+            </div>
+
+
+            <div class="order-status-grid">
+
+
+                <div class="order-status pending">
+
+                    <div class="order-status-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+
+                    <div>
+                        <strong>{{ pending_orders }}</strong>
+                        <span>Pending</span>
+                    </div>
+
+                </div>
+
+
+                <div class="order-status confirmed">
+
+                    <div class="order-status-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <div>
+                        <strong>{{ confirmed_orders }}</strong>
+                        <span>Confirmed</span>
+                    </div>
+
+                </div>
+
+
+                <div class="order-status shipped">
+
+                    <div class="order-status-icon">
+                        <i class="bi bi-truck"></i>
+                    </div>
+
+                    <div>
+                        <strong>{{ shipped_orders }}</strong>
+                        <span>Shipped</span>
+                    </div>
+
+                </div>
+
+
+                <div class="order-status delivered">
+
+                    <div class="order-status-icon">
+                        <i class="bi bi-box2-heart"></i>
+                    </div>
+
+                    <div>
+                        <strong>{{ delivered_orders }}</strong>
+                        <span>Delivered</span>
+                    </div>
+
+                </div>
+
+
+                <div class="order-status cancelled">
+
+                    <div class="order-status-icon">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+
+                    <div>
+                        <strong>{{ cancelled_orders }}</strong>
+                        <span>Cancelled</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="order-total">
+
+                <span>
+                    <i class="bi bi-cart-check"></i>
+                    Total Orders
+                </span>
+
+                <strong>
+                    {{ total_orders }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= LOW STOCK ALERT ================= -->
+
+    {% if low_stock_products > 0 %}
+
+    <div class="dashboard-alert">
+
+        <div class="alert-left">
+
+            <div class="alert-icon">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+
+            <div>
+
+                <h3>Inventory Attention Required</h3>
+
+                <p>
+                    {{ low_stock_products }}
+                    product(s) are currently low in stock.
+                    Consider restocking soon.
+                </p>
+
+            </div>
+
+        </div>
+
+        <a href="{% url 'dashboard' %}#recent-products">
+            Review Inventory
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ================= RECENT ORDERS ================= -->
+
+    <div class="section-title">
+
+        <div>
+
+            <h2>Recent Orders</h2>
+
+            <p>
+                Latest orders placed in the system.
+            </p>
+
+        </div>
+
+        <a href="{% url 'my_orders' %}">
+            View All
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+
+    <div class="recent-orders-card">
+
+        <div class="orders-table-wrapper">
+
+            <table class="recent-orders-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for order in recent_orders %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                #{{ order.id }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ order.user.username }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ₹{{ order.total_amount }}
+                            </strong>
+                        </td>
+
+                        <td>
+
+                            {% if order.status == 'Pending' %}
+
+                            <span class="order-badge pending-badge">
+                                Pending
+                            </span>
+
+                            {% elif order.status == 'Confirmed' %}
+
+                            <span class="order-badge confirmed-badge">
+                                Confirmed
+                            </span>
+
+                            {% elif order.status == 'Shipped' %}
+
+                            <span class="order-badge shipped-badge">
+                                Shipped
+                            </span>
+
+                            {% elif order.status == 'Delivered' %}
+
+                            <span class="order-badge delivered-badge">
+                                Delivered
+                            </span>
+
+                            {% else %}
+
+                            <span class="order-badge cancelled-badge">
+                                Cancelled
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ order.created_at|date:"d M Y" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            <div class="empty-orders">
+
+                                <i class="bi bi-receipt"></i>
+
+                                <p>
+                                    No orders available yet.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= QUICK ACTIONS ================= -->
+
+    <div class="section-title">
+
+        <div>
+
+            <h2>Quick Actions</h2>
+
+            <p>
+                Quickly access commonly used features.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="quick-actions-grid">
+
+
+        <a href="{% url 'add_product' %}" class="quick-action blue-action">
+
+            <div class="quick-icon">
+                <i class="bi bi-plus-circle"></i>
+            </div>
+
+            <div>
+                <h3>Add Product</h3>
+                <p>Add a new product to inventory</p>
+            </div>
+
+            <i class="bi bi-arrow-up-right action-arrow"></i>
+
+        </a>
+
+
+        <a href="{% url 'category_list' %}" class="quick-action purple-action">
+
+            <div class="quick-icon">
+                <i class="bi bi-grid-3x3-gap"></i>
+            </div>
+
+            <div>
+                <h3>Categories</h3>
+                <p>View all product categories</p>
+            </div>
+
+            <i class="bi bi-arrow-up-right action-arrow"></i>
+
+        </a>
+
+
+        <a href="{% url 'vendor_list' %}" class="quick-action green-action">
+
+            <div class="quick-icon">
+                <i class="bi bi-truck"></i>
+            </div>
+
+            <div>
+                <h3>Vendors</h3>
+                <p>Manage your suppliers</p>
+            </div>
+
+            <i class="bi bi-arrow-up-right action-arrow"></i>
+
+        </a>
+
+
+        <a href="{% url 'my_orders' %}" class="quick-action orange-action">
+
+            <div class="quick-icon">
+                <i class="bi bi-receipt"></i>
+            </div>
+
+            <div>
+                <h3>Orders</h3>
+                <p>View and track orders</p>
+            </div>
+
+            <i class="bi bi-arrow-up-right action-arrow"></i>
+
+        </a>
+
+    </div>
+
+
+<!-- =====================================================
+     DASHBOARD CSS
+===================================================== -->
+
+<style>
+
+/* ===============================
+   MAIN DASHBOARD
+================================ */
+
+.dashboard-wrapper {
+    padding: 28px 32px 50px;
+    background: #f7f9fc;
+    min-height: calc(100vh - 70px);
+}
+
+
+/* ===============================
+   HEADER
+================================ */
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.dashboard-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    background: #e8f1ff;
+    color: #2563eb;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.dashboard-header h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.dashboard-header p {
+    margin: 7px 0 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.dashboard-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.dashboard-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.dashboard-btn.primary {
+    background: #2563eb;
+    color: white;
+}
+
+.dashboard-btn.primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.dashboard-btn.secondary {
+    background: white;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+}
+
+.dashboard-btn.secondary:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+}
+
+
+/* ===============================
+   STATISTICS
+================================ */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.dashboard-stat {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    border-radius: 14px;
+    background: white;
+    border: 1px solid #edf0f5;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    transition: 0.25s;
+}
+
+.dashboard-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-stat::after {
+    content: "";
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    right: -35px;
+    bottom: -35px;
+    border-radius: 50%;
+    opacity: 0.08;
+}
+
+.dashboard-stat.blue::after {
+    background: #2563eb;
+}
+
+.dashboard-stat.purple::after {
+    background: #7c3aed;
+}
+
+.dashboard-stat.green::after {
+    background: #16a34a;
+}
+
+.dashboard-stat.orange::after {
+    background: #ea580c;
+}
+
+.stat-icon {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 23px;
+}
+
+.blue .stat-icon {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.purple .stat-icon {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+.green .stat-icon {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.orange .stat-icon {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.stat-content span {
+    display: block;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.stat-content h2 {
+    margin: 3px 0;
+    color: #111827;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.stat-content small {
+    color: #9ca3af;
+    font-size: 11px;
+}
+
+
+/* ===============================
+   TWO COLUMN
+================================ */
+
+.dashboard-two-column {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.dashboard-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 14px;
+    padding: 23px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.035);
+}
+
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+}
+
+.card-heading h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 750;
+    color: #111827;
+}
+
+.card-heading h3 i {
+    color: #2563eb;
+    margin-right: 6px;
+}
+
+.card-heading p {
+    margin: 5px 0 0;
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.heading-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.blue-icon {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.purple-icon {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+
+/* ===============================
+   INVENTORY
+================================ */
+
+.inventory-item {
+    margin-bottom: 20px;
+}
+
+.inventory-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.inventory-label span {
+    color: #374151;
+}
+
+.inventory-label strong {
+    color: #111827;
+}
+
+.in-stock-icon {
+    color: #16a34a;
+}
+
+.low-stock-icon {
+    color: #f59e0b;
+}
+
+.out-stock-icon {
+    color: #dc2626;
+}
+
+.progress-bar {
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 10px;
+}
+
+.green-fill {
+    background: #22c55e;
+}
+
+.orange-fill {
+    background: #f59e0b;
+}
+
+.red-fill {
+    background: #ef4444;
+}
+
+.inventory-summary {
+    display: flex;
+    gap: 22px;
+    padding-top: 8px;
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.summary-dot {
+    width: 7px;
+    height: 7px;
+    display: inline-block;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.green-dot {
+    background: #22c55e;
+}
+
+.orange-dot {
+    background: #f59e0b;
+}
+
+.red-dot {
+    background: #ef4444;
+}
+
+
+/* ===============================
+   ORDER STATUS
+================================ */
+
+.order-status-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.order-status {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px;
+    border-radius: 10px;
+}
+
+.order-status-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+}
+
+.order-status strong {
+    display: block;
+    font-size: 18px;
+    color: #111827;
+}
+
+.order-status span {
+    display: block;
+    font-size: 11px;
+    color: #6b7280;
+}
+
+.pending {
+    background: #fff7ed;
+}
+
+.pending .order-status-icon {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.confirmed {
+    background: #f0fdf4;
+}
+
+.confirmed .order-status-icon {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.shipped {
+    background: #eff6ff;
+}
+
+.shipped .order-status-icon {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.delivered {
+    background: #f0fdfa;
+}
+
+.delivered .order-status-icon {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+.cancelled {
+    background: #fef2f2;
+}
+
+.cancelled .order-status-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #f1f5f9;
+    margin-top: 17px;
+    padding-top: 16px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.order-total strong {
+    color: #111827;
+    font-size: 18px;
+}
+
+
+/* ===============================
+   ALERT
+================================ */
+
+.dashboard-alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 17px 20px;
+    margin-bottom: 28px;
+    border: 1px solid #fed7aa;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fff7ed, #fffbeb);
+}
+
+.alert-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.alert-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #ffedd5;
+    color: #ea580c;
+    font-size: 19px;
+}
+
+.dashboard-alert h3 {
+    margin: 0;
+    font-size: 14px;
+    color: #9a3412;
+}
+
+.dashboard-alert p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #78716c;
+}
+
+.dashboard-alert > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #c2410c;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* ===============================
+   SECTION TITLE
+================================ */
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin: 30px 0 15px;
+}
+
+.section-title h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 750;
+    color: #111827;
+}
+
+.section-title p {
+    margin: 4px 0 0;
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.section-title > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+
+/* ===============================
+   QUICK ACTIONS
+================================ */
+
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.quick-action {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.quick-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.07);
+}
+
+.quick-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.quick-action h3 {
+    margin: 0;
+    color: #111827;
+    font-size: 13px;
+}
+
+.quick-action p {
+    margin: 3px 0 0;
+    color: #9ca3af;
+    font-size: 10px;
+}
+
+.action-arrow {
+    position: absolute;
+    right: 13px;
+    top: 13px;
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.blue-action .quick-icon {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.purple-action .quick-icon {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+.green-action .quick-icon {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.orange-action .quick-icon {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+
+/* ===============================
+   RECENT PRODUCTS
+================================ */
+
+.recent-products-card,
+.recent-orders-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.recent-product {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 20px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.recent-product:last-child {
+    border-bottom: none;
+}
+
+.recent-product-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.recent-product-info {
+    flex: 1;
+}
+
+.recent-product-info strong {
+    display: block;
+    color: #111827;
+    font-size: 13px;
+}
+
+.recent-product-info span {
+    display: block;
+    margin-top: 3px;
+    color: #9ca3af;
+    font-size: 10px;
+}
+
+.recent-product-price {
+    min-width: 90px;
+    color: #111827;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.status-badge,
+.order-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.green-status,
+.delivered-badge {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.orange-status,
+.pending-badge {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.red-status,
+.cancelled-badge {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.confirmed-badge {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.shipped-badge {
+    background: #e0e7ff;
+    color: #4338ca;
+}
+
+
+/* ===============================
+   RECENT ORDERS
+================================ */
+
+.orders-table-wrapper {
+    overflow-x: auto;
+}
+
+.recent-orders-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.recent-orders-table th {
+    padding: 13px 20px;
+    text-align: left;
+    background: #f8fafc;
+    color: #6b7280;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.recent-orders-table td {
+    padding: 15px 20px;
+    border-top: 1px solid #f1f5f9;
+    color: #4b5563;
+    font-size: 12px;
+}
+
+.recent-orders-table td strong {
+    color: #111827;
+}
+
+.empty-state,
+.empty-orders {
+    text-align: center;
+    padding: 35px;
+    color: #9ca3af;
+}
+
+.empty-state i,
+.empty-orders i {
+    font-size: 35px;
+}
+
+.empty-state h3 {
+    margin: 8px 0 4px;
+    color: #374151;
+    font-size: 15px;
+}
+
+.empty-state p {
+    font-size: 12px;
+}
+
+.empty-state a {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 8px 13px;
+    background: #2563eb;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 11px;
+}
+
+
+/* ===============================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 1100px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+@media (max-width: 850px) {
+
+    .dashboard-two-column {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .dashboard-wrapper {
+        padding: 20px 15px 40px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header h1 {
+        font-size: 24px;
+    }
+
+    .dashboard-actions {
+        width: 100%;
+    }
+
+    .dashboard-btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .recent-product-price {
+        display: none;
+    }
+
+    .dashboard-alert {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+</style>
+
+{% endblock %}

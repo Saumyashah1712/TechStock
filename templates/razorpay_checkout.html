@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay Secure Payment</title>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .payment-container {
+            background: white;
+            width: 90%;
+            max-width: 430px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        h2 {
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .amount {
+            font-size: 30px;
+            font-weight: bold;
+            color: #198754;
+            margin: 20px 0;
+        }
+
+        .note {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .pay-button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: #3399cc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .pay-button:hover {
+            background: #287eaa;
+        }
+
+        .cancel-link {
+            display: inline-block;
+            margin-top: 18px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .cancel-link:hover {
+            text-decoration: underline;
+        }
+
+        .test-label {
+            display: inline-block;
+            background: #fff3cd;
+            color: #856404;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="payment-container">
+
+    <span class="test-label">TEST MODE</span>
+
+    <h2>Secure Checkout</h2>
+
+    <p class="note">
+        You are about to complete your payment securely through Razorpay.
+    </p>
+
+    <div class="amount">
+        ₹{{ total|floatformat:2 }}
+    </div>
+
+    <p class="note">
+        Order payment will be processed securely.
+    </p>
+
+    <button type="button" id="pay-button" class="pay-button">
+        Pay ₹{{ total|floatformat:2 }}
+    </button>
+
+    <a href="{% url 'cart' %}" class="cancel-link">
+        Cancel and return to cart
+    </a>
+
+</div>
+
+<!-- Payment verification form -->
+<form id="verify-form"
+      method="POST"
+      action="{% url 'razorpay_verify' %}"
+      style="display:none;">
+
+    {% csrf_token %}
+
+    <input type="hidden" name="razorpay_payment_id" id="payment-id">
+    <input type="hidden" name="razorpay_order_id" id="order-id">
+    <input type="hidden" name="razorpay_signature" id="payment-signature">
+
+</form>
+
+<!-- Payment failure form -->
+<form id="failure-form"
+      method="POST"
+      action="{% url 'razorpay_failed' %}"
+      style="display:none;">
+
+    {% csrf_token %}
+
+    <input type="hidden" name="error_description" id="error-description">
+
+</form>
+
+<script>
+    const options = {
+        key: "{{ razorpay_key_id|escapejs }}",
+        amount: "{{ amount }}",
+        currency: "{{ currency|escapejs }}",
+
+        name: "Enterprise Inventory",
+        description: "Product Purchase",
+
+        order_id: "{{ razorpay_order_id|escapejs }}",
+
+        prefill: {
+            name: "{{ user_name|escapejs }}",
+            email: "{{ user_email|escapejs }}",
+            {% comment %} contact: "{{ delivery_phone|escapejs }}" {% endcomment %}
+        },
+
+        hidden: {
+            contact: true
+        },
+
+        theme: {
+            color: "#3399cc"
+        },
+
+
+        handler: function (response) {        
+            document.getElementById("payment-id").value =
+                response.razorpay_payment_id;
+
+            document.getElementById("order-id").value =
+                response.razorpay_order_id;
+
+            document.getElementById("payment-signature").value =
+                response.razorpay_signature;
+
+            document.getElementById("verify-form").submit();
+        },
+
+        modal: {
+    ondismiss: function () {
+        window.location.href = "{% url 'cart' %}";
+    }
+}
+};
+
+    const razorpayCheckout = new Razorpay(options);
+
+    razorpayCheckout.on('payment.failed', function (response) {
+
+        document.getElementById("error-description").value =
+            response.error.description || "Payment failed.";
+
+        document.getElementById("failure-form").submit();
+    });
+
+    document.getElementById("pay-button").onclick = function () {
+    const button = document.getElementById("pay-button");
+
+    button.disabled = true;
+    button.textContent = "Opening Secure Payment...";
+
+    try {
+        razorpayCheckout.open();
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "Pay ₹{{ total|floatformat:2 }}";
+        alert("Unable to open Razorpay Checkout. Please try again.");
+    }
+};
+</script>
+
+</body>
+</html>

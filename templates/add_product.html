@@ -1,0 +1,238 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Add Product | Enterprise Inventory{% endblock %}
+
+{% block content %}
+<div class="add-product-page">
+
+    <!-- Page Header -->
+    <div class="add-product-header">
+        <div class="add-product-heading">
+            <div class="add-product-heading-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+            <div>
+                <span class="add-product-eyebrow">INVENTORY MANAGEMENT</span>
+                <h1>Add Product</h1>
+                <p>Add a new product to your enterprise inventory.</p>
+            </div>
+        </div>
+
+        <div class="add-product-header-tag">
+            <i class="bi bi-shield-check"></i>
+            Inventory Control
+        </div>
+    </div>
+
+    <!-- Product Form -->
+    <div class="add-product-card">
+
+        <div class="add-product-card-heading">
+            <div>
+                <h2>Product Information</h2>
+                <p>Enter the details below to register a product.</p>
+            </div>
+            <span class="add-product-required-note">
+                <span>*</span> Required fields
+            </span>
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="add-product-form">
+
+            {% csrf_token %}
+
+            <div class="add-product-grid">
+
+                <!-- Product Name -->
+                <div class="add-product-field">
+                    <label for="product-name">
+                        Product Name <span class="required-mark">*</span>
+                    </label>
+                    <div class="add-product-input-wrap">
+                        <i class="bi bi-box"></i>
+                        <input
+                            id="product-name"
+                            type="text"
+                            name="name"
+                            placeholder="Enter product name"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Product Image -->
+                <div class="add-product-field">
+                    <label for="product-image">Product Image</label>
+
+                    <label for="product-image" class="add-product-upload">
+                        <span class="add-product-upload-icon">
+                            <i class="bi bi-cloud-arrow-up"></i>
+                        </span>
+                        <span class="add-product-upload-text">
+                            <strong id="product-image-name">
+                                Choose a product image
+                            </strong>
+                            <small>JPG, PNG, WEBP or supported image formats</small>
+                        </span>
+                        <span class="add-product-upload-button">Browse</span>
+                    </label>
+
+                    <input
+                        id="product-image"
+                        class="add-product-file-input"
+                        type="file"
+                        name="image"
+                        accept="image/*"
+                    >
+                    <small class="add-product-help">
+                        Upload a clear image to help identify the product.
+                    </small>
+                </div>
+
+                <!-- Category -->
+                <div class="add-product-field">
+                    <label for="product-category">
+                        Category <span class="required-mark">*</span>
+                    </label>
+                    <div class="add-product-input-wrap">
+                        <i class="bi bi-grid"></i>
+                        <select id="product-category" name="category" required>
+                            <option value="">Select category</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}">
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Vendor -->
+                <div class="add-product-field">
+                    <label for="product-vendor">Vendor</label>
+                    <div class="add-product-input-wrap">
+                        <i class="bi bi-building"></i>
+                        <select id="product-vendor" name="vendor">
+                            <option value="">Select vendor</option>
+                            {% for vendor in vendors %}
+                                <option value="{{ vendor.id }}">
+                                    {{ vendor.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <small class="add-product-help">
+                        Select the supplier associated with this product, if applicable.
+                    </small>
+                </div>
+
+                <!-- Price -->
+                <div class="add-product-field">
+                    <label for="product-price">
+                        Price (₹) <span class="required-mark">*</span>
+                    </label>
+                    <div class="add-product-input-wrap">
+                        <i class="bi bi-currency-rupee"></i>
+                        <input
+                            id="product-price"
+                            type="number"
+                            name="price"
+                            step="0.01"
+                            min="0"
+                            placeholder="0.00"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Quantity -->
+                <div class="add-product-field">
+                    <label for="product-quantity">
+                        Quantity <span class="required-mark">*</span>
+                    </label>
+                    <div class="add-product-input-wrap">
+                        <i class="bi bi-boxes"></i>
+                        <input
+                            id="product-quantity"
+                            type="number"
+                            name="quantity"
+                            min="0"
+                            step="1"
+                            placeholder="Enter available quantity"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="add-product-field add-product-full-width">
+                    <label for="product-description">Description</label>
+                    <textarea
+                        id="product-description"
+                        name="description"
+                        rows="4"
+                        placeholder="Enter product specifications, features, or other relevant details..."
+                    ></textarea>
+                    <small class="add-product-help">
+                        Provide useful information to help users understand the product.
+                    </small>
+                </div>
+
+            </div>
+
+            <!-- Form Notice -->
+            <div class="add-product-notice">
+                <i class="bi bi-info-circle-fill"></i>
+                <span>
+                    Fields marked with <span class="required-mark">*</span>
+                    are mandatory. Please verify the product details before submitting.
+                </span>
+            </div>
+
+            <!-- Actions -->
+            <div class="add-product-actions">
+                <a href="{% url 'dashboard' %}"
+                   class="add-product-cancel">
+                    <i class="bi bi-arrow-left"></i>
+                    Cancel
+                </a>
+
+                <button type="submit" class="add-product-submit">
+                    <i class="bi bi-plus-circle"></i>
+                    Add Product
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="add-product-footer-note">
+        <i class="bi bi-lock"></i>
+        Product information is managed through your inventory system.
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.getElementById('product-image');
+    const fileName = document.getElementById('product-image-name');
+
+    if (fileInput && fileName) {
+        fileInput.addEventListener('change', function () {
+            if (this.files && this.files.length > 0) {
+                fileName.textContent = this.files[0].name;
+                fileName.classList.add('file-selected');
+            } else {
+                fileName.textContent = 'Choose a product image';
+                fileName.classList.remove('file-selected');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Demo Payment | Enterprise Inventory{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-xl-6">
+
+            <div class="card border-0 shadow">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <!-- Payment Result -->
+                    {% if payment_result == 'failed' %}
+
+                        <div class="text-center py-3">
+                            <i class="bi bi-x-circle-fill text-danger"
+                               style="font-size: 4rem;"></i>
+
+                            <h3 class="fw-bold text-danger mt-3">
+                                Payment Failed
+                            </h3>
+
+                            <p class="text-muted">
+                                This is a simulated failure.
+                                No order was created and your stock was not reduced.
+                            </p>
+
+                            <a href="{% url 'demo_payment' %}"
+                               class="btn btn-primary w-100 mt-3">
+                                <i class="bi bi-arrow-repeat"></i>
+                                Try Again
+                            </a>
+
+                            <a href="{% url 'checkout' %}"
+                               class="btn btn-outline-secondary w-100 mt-2">
+                                Return to Checkout
+                            </a>
+                        </div>
+
+                    {% elif payment_result == 'cancelled' %}
+
+                        <div class="text-center py-3">
+                            <i class="bi bi-slash-circle text-secondary"
+                               style="font-size: 4rem;"></i>
+
+                            <h3 class="fw-bold mt-3">
+                                Payment Cancelled
+                            </h3>
+
+                            <p class="text-muted">
+                                You cancelled the demo payment.
+                                No order was created and your stock was not reduced.
+                            </p>
+
+                            <a href="{% url 'demo_payment' %}"
+                               class="btn btn-primary w-100 mt-3">
+                                Return to Payment
+                            </a>
+
+                            <a href="{% url 'checkout' %}"
+                               class="btn btn-outline-secondary w-100 mt-2">
+                                Return to Checkout
+                            </a>
+                        </div>
+
+                    {% else %}
+
+                        <!-- Amount -->
+                        <div class="text-center mb-4">
+                            <p class="text-muted mb-1">
+                                Total Amount to Pay
+                            </p>
+
+                            <h1 class="fw-bold text-primary">
+                                ₹{{ total|floatformat:2 }}
+                            </h1>
+
+                            <span class="badge bg-secondary">
+                                Simulated Transaction
+                            </span>
+                        </div>
+
+                        <hr>
+
+                        <!-- Order Items -->
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-bag-check"></i>
+                            Order Summary
+                        </h5>
+
+                        {% for item in cart_items %}
+                            <div class="d-flex justify-content-between
+                                        align-items-center border-bottom py-2">
+
+                                <div class="me-3">
+                                    <div class="fw-semibold">
+                                        {{ item.product.name }}
+                                    </div>
+
+                                    <small class="text-muted">
+                                        ₹{{ item.product.price }}
+                                        × {{ item.quantity }}
+                                    </small>
+                                </div>
+
+                                <strong>
+                                    ₹{{ item.subtotal|floatformat:2 }}
+                                </strong>
+
+                            </div>
+                        {% endfor %}
+
+                <!-- Demo Warning -->
+                <div class="alert alert-warning">
+                    <strong>Demo payment only</strong>
+                    <p class="mb-0 small">
+                        No real money will be transferred. Do not enter real payment credentials.
+                    </p>
+                </div>
+
+                <!-- Payment Method Selection -->
+                <h5 class="fw-bold mt-4 mb-3">
+                    Choose Your Payment Method
+                </h5>
+
+                <form method="POST" action="{% url 'demo_payment' %}">
+                    {% csrf_token %}
+
+                    <div class="border rounded p-3 mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                type="radio"
+                                name="payment_option"
+                                id="upi"
+                                value="UPI"
+                                checked
+                                required>
+                            <label class="form-check-label fw-semibold" for="upi">
+                                <i class="bi bi-phone"></i> UPI Apps
+                            </label>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <span class="badge bg-light text-dark border p-2">BHIM</span>
+                            <span class="badge bg-light text-dark border p-2">Paytm</span>
+                            <span class="badge bg-light text-dark border p-2">PhonePe</span>
+                            <span class="badge bg-light text-dark border p-2">Other UPI</span>
+                        </div>
+                    </div>
+
+                    <div class="border rounded p-3 mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                type="radio"
+                                name="payment_option"
+                                id="qr"
+                                value="QR">
+                            <label class="form-check-label fw-semibold" for="qr">
+                                <i class="bi bi-qr-code"></i> Scan QR Code
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="border rounded p-3 mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                type="radio"
+                                name="payment_option"
+                                id="card"
+                                value="CARD">
+                            <label class="form-check-label fw-semibold" for="card">
+                                <i class="bi bi-credit-card"></i> Debit / Credit Card
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="border rounded p-3 mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                type="radio"
+                                name="payment_option"
+                                id="netbanking"
+                                value="NETBANKING">
+                            <label class="form-check-label fw-semibold" for="netbanking">
+                                <i class="bi bi-bank"></i> Net Banking
+                            </label>
+                        </div>
+
+                        <select name="bank" id="bank" class="form-select mt-3">
+                            <option value="">Choose a bank (optional)</option>
+                            <option value="SBI">State Bank of India</option>
+                            <option value="HDFC">HDFC Bank</option>
+                            <option value="ICICI">ICICI Bank</option>
+                            <option value="AXIS">Axis Bank</option>
+                            <option value="OTHER">Other Bank</option>
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-success btn-lg w-100">
+                        Continue to Payment
+                    </button>
+                </form>
+
+                <form method="POST"
+                    action="{% url 'demo_payment' %}"
+                    class="mt-2">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="outcome" value="cancelled">
+
+                    <button type="submit"
+                            class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-left"></i>
+                        Cancel Payment
+                    </button>
+                </form>
+
+                        <p class="text-muted small text-center mt-4 mb-0">
+                            <i class="bi bi-shield-check"></i>
+                            This simulator does not connect to a bank
+                            or payment provider.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <div class="text-center mt-3">
+                <a href="{% url 'cart' %}" class="text-decoration-none">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Shopping Cart
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,1034 @@
+{% load static %}
+{% block title %}All Products | TechStock{% endblock %}
+
+{% block page_content %}
+
+<div class="products-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-header">
+
+        <div>
+
+            <span class="section-badge">
+                <i class="bi bi-box-seam"></i>
+                Inventory
+            </span>
+
+            <h1>All Products</h1>
+
+            <p>
+                Browse all products available in the inventory.
+            </p>
+
+        </div>
+
+    </div>
+
+    
+<!-- CATEGORY FILTER -->
+<div class="store-filter">
+
+    <form method="GET" action="{% url 'product_list' %}">
+
+        {% if search_query %}
+            <input type="hidden" name="q" value="{{ search_query }}">
+        {% endif %}
+
+        <label for="categoryFilter">
+            <i class="bi bi-funnel"></i>
+            Browse by Category
+        </label>
+
+        <select name="category" id="categoryFilter">
+            <option value="">All Categories</option>
+
+            {% for category in categories %}
+                <option value="{{ category.id }}"
+                    {% if selected_category == category.id|stringformat:"s" %}
+                        selected
+                    {% endif %}>
+                    {{ category.name }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">
+            Apply Filter
+        </button>
+
+        <a href="{% url 'product_list' %}" class="clear-filter">
+            Clear
+        </a>
+
+    </form>
+
+</div>
+
+
+    <!-- PRODUCT GRID -->
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <!-- PRODUCT IMAGE -->
+
+            <div class="product-image-container">
+
+                
+{% if product.image %}
+
+    <img
+        src="{{ product.image.url }}"
+        alt="{{ product.name }}"
+        class="product-image"
+    >
+
+{% elif product.static_image %}
+
+    <img
+        src="{% static product.static_image %}"
+        alt="{{ product.name }}"
+        class="product-image"
+    >
+
+{% else %}
+
+    <div class="no-product-image">
+        <i class="bi bi-image"></i>
+    </div>
+
+{% endif %}
+
+
+            </div>
+
+
+            <!-- PRODUCT INFORMATION -->
+
+            <div class="product-details">
+
+                <!-- Product Name -->
+
+                <div class="product-name-row">
+
+                <h3 class="product-name">
+                    {{ product.name }}
+                </h3>
+
+                {% if product.quantity == 0 %}
+
+                    <span class="stock-badge out-stock">
+                        <i class="bi bi-x-circle"></i>
+                        Out of Stock
+                    </span>
+
+                {% elif product.quantity <= 10 %}
+
+                    <span class="stock-badge low-stock">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Low Stock
+                    </span>
+
+                {% else %}
+
+                    <span class="stock-badge in-stock">
+                        <i class="bi bi-check-circle"></i>
+                        In Stock
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+                <!-- Category -->
+
+                <div class="product-info">
+
+                    <span class="info-label">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                        Category
+                    </span>
+
+                    <span class="info-value">
+
+                        {% if product.category %}
+
+                            {{ product.category.name }}
+
+                        {% else %}
+
+                            Not assigned
+
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+
+                <!-- Vendor -->
+
+                <div class="product-info">
+
+                    <span class="info-label">
+                        <i class="bi bi-building"></i>
+                        Vendor
+                    </span>
+
+                    <span class="info-value">
+
+                        {% if product.vendor %}
+
+                            {{ product.vendor.name }}
+
+                        {% else %}
+
+                            Not assigned
+
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+
+                <!-- Price -->
+
+                <div class="product-price">
+
+                    ₹{{ product.price }}
+
+                </div>
+
+
+                <!-- Quantity -->
+
+                <div class="product-info">
+
+                    <span class="info-label">
+                        <i class="bi bi-box"></i>
+                        Quantity
+                    </span>
+
+                    <span class="info-value">
+
+                        {{ product.quantity }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- Stock Status -->
+
+                <div class="stock-section">
+
+                    {% if product.quantity == 0 %}
+
+                        <span class="stock-badge out-stock">
+                            <i class="bi bi-x-circle"></i>
+                            Out of Stock
+                        </span>
+
+                    {% elif product.quantity <= 10 %}
+
+                        <span class="stock-badge low-stock">
+                            <i class="bi bi-exclamation-circle"></i>
+                            Low Stock
+                        </span>
+
+                    {% else %}
+
+                        <span class="stock-badge in-stock">
+                            <i class="bi bi-check-circle"></i>
+                            In Stock
+                        </span>
+
+                    {% endif %}
+
+                </div>
+            
+                <!-- PRODUCT ACTION BUTTONS -->
+
+                <div class="product-action">
+
+                    <form method="POST"
+      action="{% url 'add_to_wishlist' product.id %}">
+    {% csrf_token %}
+
+    <button type="submit" class="wishlist-btn">
+        <i class="bi bi-heart"></i>
+        Add to Wishlist
+    </button>
+</form>
+
+                    {% if product.quantity > 0 %}
+
+                        <form method="POST"
+                            action="{% url 'add_to_cart' product.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="add-cart-btn">
+                                <i class="bi bi-cart-plus"></i>
+                                Add to Cart
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <button class="add-cart-btn disabled" disabled>
+                            <i class="bi bi-x-circle"></i>
+                            Out of Stock
+                        </button>
+
+                    {% endif %}
+
+                    <a href="{% url 'product_detail' product.id %}"
+                    class="view-details-btn">
+
+                        <i class="bi bi-star-fill"></i>
+                        View Details & Reviews
+
+                    </a>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+        {% empty %}
+
+        <!-- NO PRODUCTS -->
+
+        <div class="no-products">
+
+            <i class="bi bi-box-seam"></i>
+
+            <h3>No Products Found</h3>
+
+            <p>
+                There are currently no products available
+                in the inventory.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<style>
+/* =========================================
+   TECHSTOCK - PRODUCT CATALOGUE
+========================================= */
+
+.products-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 10px 5px 35px;
+    color: #172033;
+}
+
+/* PAGE HEADER */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 28px;
+    margin-bottom: 24px;
+    background: linear-gradient(120deg, #eff6ff, #f8fafc);
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+}
+
+.section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    margin-bottom: 12px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.page-header h1 {
+    margin: 0 0 8px;
+    color: #111827;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.page-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+}
+
+/* CATEGORY FILTER */
+
+.store-filter {
+    padding: 18px 22px;
+    margin-bottom: 25px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+}
+
+.store-filter form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.store-filter label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 10px 0 0;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.store-filter label i {
+    color: #2563eb;
+    font-size: 17px;
+}
+
+.store-filter select {
+    min-width: 220px;
+    padding: 11px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    background: #fff;
+    color: #334155;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+}
+
+.store-filter select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+.store-filter button {
+    padding: 11px 20px;
+    background: #2563eb;
+    color: white;
+    border: 1px solid #2563eb;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.store-filter button:hover {
+    background: #1d4ed8;
+}
+
+.clear-filter {
+    padding: 10px 15px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.clear-filter:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+/* PRODUCT GRID */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+    align-items: stretch;
+}
+
+/* PRODUCT CARD */
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .045);
+    transition: transform .25s ease, box-shadow .25s ease,
+                border-color .25s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    border-color: #bfdbfe;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .10);
+}
+
+/* PRODUCT IMAGE */
+
+.product-image-container {
+    position: relative;
+    height: 220px;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(145deg, #f8fafc, #eff6ff);
+    border-bottom: 1px solid #edf0f3;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    max-width: 200px;
+    object-fit: contain;
+    transition: transform .3s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.06);
+}
+
+.no-product-image {
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dbeafe;
+    color: #3b82f6;
+    border-radius: 20px;
+    font-size: 38px;
+}
+
+/* PRODUCT DETAILS */
+
+.product-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 20px;
+}
+
+/* PRODUCT NAME */
+
+.product-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 15px;
+}
+
+.product-name {
+    flex: 1;
+    min-width: 120px;
+    margin: 0;
+    color: #172033;
+    font-size: 17px;
+    font-weight: 750;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* PRODUCT INFORMATION */
+
+.product-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.info-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.info-label i {
+    color: #94a3b8;
+}
+
+.info-value {
+    max-width: 65%;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 650;
+    text-align: right;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* PRICE */
+
+.product-price {
+    margin: 17px 0 8px;
+    color: #1d4ed8;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+/* STOCK BADGES */
+
+.stock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.in-stock {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.low-stock {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.out-stock {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.stock-section {
+    display: none;
+}
+
+/* PRODUCT ACTIONS */
+
+.product-action {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.product-action form {
+    width: 100%;
+    margin: 0;
+}
+
+.product-action button,
+.product-action .view-details-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+
+/* WISHLIST */
+
+.product-action .wishlist-btn {
+    background: #fff1f2;
+    color: #e11d48;
+    border: 1px solid #fecdd3;
+    cursor: pointer;
+}
+
+.product-action .wishlist-btn:hover {
+    background: #ffe4e6;
+    border-color: #fb7185;
+    transform: translateY(-1px);
+}
+
+/* ADD TO CART */
+
+.product-action .add-cart-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+    cursor: pointer;
+}
+
+.product-action .add-cart-btn:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .2);
+}
+
+.product-action .add-cart-btn.disabled {
+    background: #9ca3af;
+    border-color: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* PRODUCT DETAILS BUTTON */
+
+.product-action .view-details-btn {
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+
+.product-action .view-details-btn:hover {
+    background: #f8fafc;
+    color: #1d4ed8;
+    border-color: #93c5fd;
+}
+
+/* EMPTY PRODUCT STATE */
+
+.no-products {
+    grid-column: 1 / -1;
+    padding: 65px 20px;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.no-products i {
+    color: #94a3b8;
+    font-size: 52px;
+}
+
+.no-products h3 {
+    margin: 15px 0 8px;
+    color: #1e293b;
+    font-size: 21px;
+    font-weight: 750;
+}
+
+.no-products p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (min-width: 1400px) {
+    .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1100px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .products-page {
+        padding: 5px 0 25px;
+    }
+
+    .page-header {
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .page-header h1 {
+        font-size: 25px;
+    }
+
+    .store-filter {
+        padding: 16px;
+    }
+
+    .store-filter form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .store-filter label {
+        margin-bottom: 3px;
+    }
+
+    .store-filter select,
+    .store-filter button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .clear-filter {
+        text-align: center;
+    }
+
+    .product-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .product-image-container {
+        height: 210px;
+    }
+
+    .product-details {
+        padding: 17px;
+    }
+}
+
+
+/* =========================================
+   TECHSTOCK - COMPACT AMAZON STYLE CARDS
+========================================= */
+
+/* Desktop product grid */
+.product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+/* Compact product card */
+.product-card {
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+}
+
+/* Smaller image section */
+.product-image-container {
+    height: 155px;
+    padding: 12px;
+}
+
+.product-image {
+    max-width: 155px;
+    max-height: 135px;
+}
+
+/* Compact details */
+.product-details {
+    padding: 13px;
+}
+
+.product-name-row {
+    gap: 6px;
+    margin-bottom: 9px;
+}
+
+.product-name {
+    font-size: 15px;
+    line-height: 1.35;
+}
+
+/* Smaller stock badge */
+.stock-badge {
+    padding: 4px 7px;
+    font-size: 10px;
+}
+
+/* Reduce information spacing */
+.product-info {
+    padding: 6px 0;
+}
+
+.info-label,
+.info-value {
+    font-size: 12px;
+}
+
+/* Compact price */
+.product-price {
+    margin: 10px 0 4px;
+    font-size: 21px;
+}
+
+/* Compact action buttons */
+.product-action {
+    gap: 7px;
+    padding-top: 12px;
+}
+
+.product-action button,
+.product-action .view-details-btn {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 12px;
+    border-radius: 7px;
+}
+
+.product-action .wishlist-btn {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 12px;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+}
+
+/* Small tablet and mobile */
+@media (max-width: 750px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .product-image-container {
+        height: 135px;
+    }
+
+    .product-details {
+        padding: 11px;
+    }
+
+    .product-name {
+        font-size: 14px;
+    }
+
+    .product-price {
+        font-size: 19px;
+    }
+}
+
+/* Very small mobile screens */
+@media (max-width: 380px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* FINAL COMPACT PRODUCT CARD OVERRIDES */
+
+.product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+}
+
+.product-card {
+    border-radius: 8px !important;
+}
+
+.product-image-container {
+    height: 125px !important;
+    min-height: 125px !important;
+    padding: 8px !important;
+}
+
+.product-image {
+    max-width: 125px !important;
+    max-height: 110px !important;
+}
+
+.product-details {
+    padding: 10px !important;
+}
+
+.product-name-row {
+    margin-bottom: 6px !important;
+}
+
+.product-name {
+    font-size: 14px !important;
+}
+
+.product-info {
+    padding: 4px 0 !important;
+}
+
+.info-label,
+.info-value {
+    font-size: 11px !important;
+}
+
+.product-price {
+    margin: 7px 0 5px !important;
+    font-size: 19px !important;
+}
+
+.product-action {
+    gap: 6px !important;
+    padding-top: 8px !important;
+}
+
+.product-action button,
+.product-action .view-details-btn,
+.product-action .wishlist-btn {
+    min-height: 34px !important;
+    padding: 6px 8px !important;
+    font-size: 11px !important;
+    border-radius: 6px !important;
+}
+
+@media (max-width: 1100px) {
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 750px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .product-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+</style>
+
+{% endblock %}

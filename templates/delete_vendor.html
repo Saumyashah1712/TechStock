@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body text-center p-5">
+
+                    <div class="mb-3">
+                        <i class="bi bi-exclamation-triangle-fill text-warning"
+                           style="font-size: 60px;">
+                        </i>
+                    </div>
+
+                    <h3 class="fw-bold">
+                        Delete Vendor?
+                    </h3>
+
+                    <p class="text-muted mt-3">
+                        Are you sure you want to delete
+                        <strong>{{ vendor.name }}</strong>?
+                    </p>
+
+                    <p class="text-danger small">
+                        This action cannot be undone.
+                    </p>
+
+                    <form method="POST" class="mt-4">
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="btn btn-danger me-2"
+                        >
+                            <i class="bi bi-trash"></i>
+                            Yes, Delete
+                        </button>
+
+                        <a
+                            href="{% url 'vendor_list' %}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Cancel
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

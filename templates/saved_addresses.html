@@ -1,0 +1,538 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Saved Addresses | TechStock{% endblock %}
+
+{% block content %}
+
+<style>
+    /* PAGE */
+    .saved-address-page {
+        background: #f5f7fb;
+        min-height: 80vh;
+        padding: 32px 0 55px;
+    }
+
+    .saved-address-page .saved-address-wrapper {
+        width: min(1100px, calc(100% - 32px));
+        margin: 0 auto;
+    }
+
+    /* PAGE HEADER */
+    .saved-address-page .account-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .saved-address-page .account-eyebrow {
+        display: inline-block;
+        color: #2563eb;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        margin-bottom: 7px;
+    }
+
+    .saved-address-page .account-heading h1 {
+        color: #172033;
+        font-size: 29px;
+        font-weight: 750;
+        margin: 0 0 6px;
+    }
+
+    .saved-address-page .account-heading p {
+        color: #718096;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* MAIN CARDS */
+    .saved-address-page .account-profile-card {
+        background: #fff;
+        border: 1px solid #e7ebf2;
+        border-radius: 13px;
+        box-shadow: 0 4px 18px rgba(25, 42, 70, 0.045);
+        overflow: hidden;
+    }
+
+    .saved-address-page .account-form-section {
+        padding: 25px 28px;
+    }
+
+    .saved-address-page .account-section-heading {
+        margin-bottom: 22px;
+    }
+
+    .saved-address-page .account-section-heading h3 {
+        color: #1e293b;
+        font-size: 19px;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .saved-address-page .account-section-heading p {
+        color: #8490a3;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    /* FORM GRID */
+    .saved-address-page .account-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px 20px;
+    }
+
+    .saved-address-page .account-form-group {
+        min-width: 0;
+    }
+
+    .saved-address-page .account-form-group label {
+        display: block;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .saved-address-page .account-form-group input,
+    .saved-address-page .account-form-group textarea {
+        display: block;
+        width: 100%;
+        border: 1px solid #dce2eb;
+        border-radius: 8px;
+        background: #fff;
+        color: #263449;
+        font-size: 14px;
+        padding: 10px 12px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .saved-address-page .account-form-group input {
+        height: 42px;
+    }
+
+    .saved-address-page .account-form-group textarea {
+        min-height: 85px;
+        resize: vertical;
+    }
+
+    .saved-address-page .account-form-group input:focus,
+    .saved-address-page .account-form-group textarea:focus {
+        border-color: #3978ed;
+        box-shadow: 0 0 0 3px rgba(57, 120, 237, .10);
+    }
+
+    /* DEFAULT CHECKBOX */
+    .saved-address-page .default-address-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #475467;
+        font-size: 13px;
+        font-weight: 550;
+        cursor: pointer;
+    }
+
+    .saved-address-page .default-address-check input {
+        width: 16px;
+        height: 16px;
+        accent-color: #2563eb;
+        cursor: pointer;
+    }
+
+    /* BUTTONS */
+    .saved-address-page .account-form-actions {
+        margin-top: 20px;
+    }
+
+    .saved-address-page .account-save-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 8px 15px;
+        border: 1px solid #2563eb;
+        border-radius: 7px;
+        background: #2563eb;
+        color: #fff;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background .2s, border-color .2s, transform .2s;
+    }
+
+    .saved-address-page .account-save-btn:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .saved-address-page .account-save-btn:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, .2);
+        outline-offset: 2px;
+    }
+
+    /* SAVED ADDRESS LIST */
+    .saved-address-page .saved-address-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .saved-address-page .saved-address-item {
+        position: relative;
+        padding: 18px;
+        border: 1px solid #e4e9f1;
+        border-radius: 10px;
+        background: #fff;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .saved-address-page .saved-address-item:hover {
+        border-color: #c6d7f8;
+        box-shadow: 0 5px 15px rgba(30, 64, 120, .06);
+    }
+
+    .saved-address-page .saved-address-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .saved-address-page .saved-address-name {
+        color: #1e293b;
+        font-size: 15px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    .saved-address-page .account-member-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #eaf8f0;
+        color: #16834b;
+        font-size: 10px;
+        font-weight: 750;
+    }
+
+    .saved-address-page .saved-address-details {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    .saved-address-page .saved-address-details p {
+        margin: 0 0 4px;
+    }
+
+    .saved-address-page .saved-address-details i {
+        color: #3978ed;
+        margin-right: 5px;
+    }
+
+    /* ADDRESS ACTIONS */
+    .saved-address-page .saved-address-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 15px;
+        padding-top: 13px;
+        border-top: 1px solid #edf0f5;
+    }
+
+    .saved-address-page .saved-address-actions form {
+        margin: 0;
+    }
+
+    .saved-address-page .saved-address-actions .account-save-btn {
+        min-height: 34px;
+        padding: 7px 11px;
+        font-size: 12px;
+    }
+
+    .saved-address-page .edit-address-btn {
+        background: #eff5ff;
+        border-color: #d9e7ff;
+        color: #2563eb;
+    }
+
+    .saved-address-page .edit-address-btn:hover {
+        background: #dceaff;
+        border-color: #c5dcff;
+        color: #1d4ed8;
+    }
+
+    .saved-address-page .default-address-btn {
+        background: #eaf8f0;
+        border-color: #d2efdf;
+        color: #16834b;
+    }
+
+    .saved-address-page .default-address-btn:hover {
+        background: #d8f2e3;
+        border-color: #b9e7cc;
+        color: #116b3c;
+    }
+
+    .saved-address-page .delete-address-btn {
+        background: #fff1f1;
+        border-color: #ffdada;
+        color: #dc3545;
+    }
+
+    .saved-address-page .delete-address-btn:hover {
+        background: #dc3545;
+        border-color: #dc3545;
+        color: #fff;
+    }
+
+    /* EMPTY STATE */
+    .saved-address-page .empty-address-state {
+        padding: 30px 15px;
+        border: 1px dashed #d8e0eb;
+        border-radius: 10px;
+        background: #fafbfd;
+        text-align: center;
+    }
+
+    .saved-address-page .empty-address-state i {
+        display: block;
+        color: #9aabc3;
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .saved-address-page .empty-address-state p {
+        color: #718096;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+        .saved-address-page {
+            padding: 23px 0 40px;
+        }
+
+        .saved-address-page .account-form-section {
+            padding: 20px 17px;
+        }
+
+        .saved-address-page .saved-address-list {
+            grid-template-columns: 1fr;
+        }
+
+        .saved-address-page .account-heading h1 {
+            font-size: 25px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .saved-address-page .account-form-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .saved-address-page .account-heading h1 {
+            font-size: 22px;
+        }
+
+        .saved-address-page .saved-address-top {
+            flex-direction: column;
+        }
+
+        .saved-address-page .saved-address-actions .account-save-btn {
+            min-height: 33px;
+            padding: 6px 9px;
+            font-size: 11px;
+        }
+    }
+</style>
+
+<div class="saved-address-page">
+    <div class="saved-address-wrapper">
+
+        <!-- PAGE HEADER -->
+        <div class="account-heading">
+            <div>
+                <span class="account-eyebrow">ACCOUNT SETTINGS</span>
+                <h1>Saved Addresses</h1>
+                <p>Manage your delivery addresses for faster checkout.</p>
+            </div>
+        </div>
+
+        <!-- ADD ADDRESS -->
+        <div class="account-profile-card">
+            <div class="account-form-section">
+
+                <div class="account-section-heading">
+                    <h3><i class="bi bi-plus-square me-2"></i>Add a New Address</h3>
+                    <p>Enter your delivery details below.</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="account-form-grid">
+
+                        <div class="account-form-group">
+                            <label for="full_name">Full Name</label>
+                            <input type="text" id="full_name" name="full_name" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="phone_number">Mobile Number</label>
+                            <input type="tel" id="phone_number" name="phone_number" maxlength="20" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="state">State</label>
+                            <input type="text" id="state" name="state" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="postal_code">Postal Code</label>
+                            <input type="text" id="postal_code" name="postal_code" maxlength="15" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="country">Country</label>
+                            <input type="text" id="country" name="country" value="India" required>
+                        </div>
+
+                        <div class="account-form-group" style="grid-column: 1 / -1;">
+                            <label for="address">Complete Address</label>
+                            <textarea id="address" name="address" rows="3" required></textarea>
+                        </div>
+
+                    </div>
+
+                    <div style="margin-top: 17px;">
+                        <label class="default-address-check">
+                            <input type="checkbox" name="is_default">
+                            Set as my default address
+                        </label>
+                    </div>
+
+                    <div class="account-form-actions">
+                        <button type="submit" class="account-save-btn">
+                            <i class="bi bi-plus-circle"></i>
+                            Save Address
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- SAVED ADDRESSES -->
+        <div class="account-profile-card" style="margin-top: 22px;">
+            <div class="account-form-section">
+
+                <div class="account-section-heading">
+                    <h3><i class="bi bi-geo-alt me-2"></i>My Saved Addresses</h3>
+                    <p>Your previously saved delivery addresses.</p>
+                </div>
+
+                {% for item in addresses %}
+
+                    {% if forloop.first %}
+                    <div class="saved-address-list">
+                    {% endif %}
+
+                        <div class="saved-address-item">
+
+                            <div class="saved-address-top">
+                                <strong class="saved-address-name">
+                                    <i class="bi bi-person-circle me-1"></i>
+                                    {{ item.full_name }}
+                                </strong>
+
+                                {% if item.is_default %}
+                                    <span class="account-member-label">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Default Address
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="saved-address-details">
+                                <p><i class="bi bi-geo-alt"></i>{{ item.address }}</p>
+                                <p>{{ item.city }}, {{ item.state }} - {{ item.postal_code }}</p>
+                                <p>{{ item.country }}</p>
+                                <p><i class="bi bi-telephone"></i>{{ item.phone_number }}</p>
+                            </div>
+
+                            <div class="saved-address-actions">
+
+                                <a href="{% url 'edit_saved_address' item.id %}"
+                                   class="account-save-btn edit-address-btn">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
+                                </a>
+
+                                {% if not item.is_default %}
+                                    <form method="POST" action="{% url 'set_default_address' item.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="account-save-btn default-address-btn">
+                                            <i class="bi bi-check-circle"></i>
+                                            Set as Default
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <form method="POST"
+                                      action="{% url 'delete_saved_address' item.id %}"
+                                      onsubmit="return confirm('Are you sure you want to delete this address?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="account-save-btn delete-address-btn">
+                                        <i class="bi bi-trash3"></i>
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    {% if forloop.last %}
+                    </div>
+                    {% endif %}
+
+                {% empty %}
+
+                    <div class="empty-address-state">
+                        <i class="bi bi-geo-alt"></i>
+                        <p>You have not saved any delivery addresses yet.</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

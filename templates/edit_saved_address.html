@@ -1,0 +1,316 @@
+
+{% extends 'storefront_base.html' %}
+{% load static %}
+
+{% block title %}Edit Address | TechStock{% endblock %}
+
+{% block content %}
+
+<style>
+    /* PAGE */
+    .edit-address-page {
+        min-height: 80vh;
+        padding: 32px 0 55px;
+        background: #f5f7fb;
+    }
+
+    .edit-address-page .edit-address-wrapper {
+        width: min(900px, calc(100% - 32px));
+        margin: 0 auto;
+    }
+
+    /* HEADER */
+    .edit-address-page .account-heading {
+        margin-bottom: 25px;
+    }
+
+    .edit-address-page .account-eyebrow {
+        display: inline-block;
+        margin-bottom: 7px;
+        color: #2563eb;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+    }
+
+    .edit-address-page .account-heading h1 {
+        margin: 0 0 6px;
+        color: #172033;
+        font-size: 29px;
+        font-weight: 750;
+    }
+
+    .edit-address-page .account-heading p {
+        margin: 0;
+        color: #718096;
+        font-size: 14px;
+    }
+
+    /* FORM CARD */
+    .edit-address-page .account-profile-card {
+        overflow: hidden;
+        border: 1px solid #e7ebf2;
+        border-radius: 13px;
+        background: #fff;
+        box-shadow: 0 4px 18px rgba(25, 42, 70, .045);
+    }
+
+    .edit-address-page .account-form-section {
+        padding: 28px;
+    }
+
+    .edit-address-page .account-section-heading {
+        margin-bottom: 23px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .edit-address-page .account-section-heading h3 {
+        margin: 0 0 5px;
+        color: #1e293b;
+        font-size: 19px;
+        font-weight: 750;
+    }
+
+    .edit-address-page .account-section-heading p {
+        margin: 0;
+        color: #8490a3;
+        font-size: 13px;
+    }
+
+    /* FORM GRID */
+    .edit-address-page .account-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 20px;
+    }
+
+    .edit-address-page .account-form-group {
+        min-width: 0;
+    }
+
+    .edit-address-page .account-form-group label {
+        display: block;
+        margin-bottom: 7px;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .edit-address-page .account-form-group input,
+    .edit-address-page .account-form-group textarea {
+        display: block;
+        width: 100%;
+        border: 1px solid #dce2eb;
+        border-radius: 8px;
+        background: #fff;
+        color: #263449;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .edit-address-page .account-form-group input {
+        height: 43px;
+        padding: 10px 12px;
+    }
+
+    .edit-address-page .account-form-group textarea {
+        min-height: 95px;
+        padding: 11px 12px;
+        resize: vertical;
+        line-height: 1.5;
+    }
+
+    .edit-address-page .account-form-group input:focus,
+    .edit-address-page .account-form-group textarea:focus {
+        border-color: #3978ed;
+        box-shadow: 0 0 0 3px rgba(57, 120, 237, .10);
+    }
+
+    /* ACTION BUTTONS */
+    .edit-address-page .account-form-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 11px;
+        margin-top: 24px;
+        padding-top: 19px;
+        border-top: 1px solid #edf0f5;
+    }
+
+    .edit-address-page .account-save-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 9px 17px;
+        border: 1px solid #2563eb;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #fff;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background .2s, border-color .2s, transform .2s;
+    }
+
+    .edit-address-page .account-save-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .edit-address-page .update-address-btn:hover {
+        border-color: #1d4ed8;
+        background: #1d4ed8;
+        color: #fff;
+    }
+
+    .edit-address-page .cancel-address-btn {
+        border-color: #e2e6ed;
+        background: #f1f3f6;
+        color: #475467;
+    }
+
+    .edit-address-page .cancel-address-btn:hover {
+        border-color: #cbd2dc;
+        background: #e5e9ef;
+        color: #263449;
+    }
+
+    .edit-address-page .account-save-btn:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, .2);
+        outline-offset: 2px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+        .edit-address-page {
+            padding: 23px 0 40px;
+        }
+
+        .edit-address-page .account-form-section {
+            padding: 20px 17px;
+        }
+
+        .edit-address-page .account-heading h1 {
+            font-size: 24px;
+        }
+
+        .edit-address-page .account-form-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .edit-address-page .account-form-actions {
+            gap: 9px;
+        }
+
+        .edit-address-page .account-save-btn {
+            min-height: 38px;
+            padding: 8px 13px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="edit-address-page">
+    <div class="edit-address-wrapper">
+
+        <!-- PAGE HEADER -->
+        <div class="account-heading">
+            <div>
+                <span class="account-eyebrow">ACCOUNT SETTINGS</span>
+                <h1>Edit Delivery Address</h1>
+                <p>Update your saved delivery information.</p>
+            </div>
+        </div>
+
+        <!-- EDIT ADDRESS FORM -->
+        <div class="account-profile-card">
+            <div class="account-form-section">
+
+                <div class="account-section-heading">
+                    <h3>
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Address Details
+                    </h3>
+                    <p>Make changes to your saved address below.</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="account-form-grid">
+
+                        <div class="account-form-group">
+                            <label for="full_name">Full Name</label>
+                            <input type="text" id="full_name" name="full_name"
+                                   value="{{ address.full_name }}" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="phone_number">Mobile Number</label>
+                            <input type="tel" id="phone_number" name="phone_number"
+                                   value="{{ address.phone_number }}" maxlength="20" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city"
+                                   value="{{ address.city }}" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="state">State</label>
+                            <input type="text" id="state" name="state"
+                                   value="{{ address.state }}" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="postal_code">Postal Code</label>
+                            <input type="text" id="postal_code" name="postal_code"
+                                   value="{{ address.postal_code }}" maxlength="15" required>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="country">Country</label>
+                            <input type="text" id="country" name="country"
+                                   value="{{ address.country }}" required>
+                        </div>
+
+                        <div class="account-form-group" style="grid-column: 1 / -1;">
+                            <label for="address">Complete Address</label>
+                            <textarea id="address" name="address" rows="3"
+                                      required>{{ address.address }}</textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="account-form-actions">
+
+                        <button type="submit"
+                                class="account-save-btn update-address-btn">
+                            <i class="bi bi-check-circle"></i>
+                            Update Address
+                        </button>
+
+                        <a href="{% url 'saved_addresses' %}"
+                           class="account-save-btn cancel-address-btn">
+                            <i class="bi bi-arrow-left"></i>
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

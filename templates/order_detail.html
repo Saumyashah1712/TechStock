@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold">
+                Order #{{ order.id }}
+            </h2>
+
+            <p class="text-muted mb-0">
+                Order details and items
+            </p>
+        </div>
+
+        <a href="{% url 'my_orders' %}"
+           class="btn btn-outline-primary">
+
+            <i class="bi bi-arrow-left"></i>
+            My Orders
+
+        </a>
+
+    </div>
+
+
+    <!-- Order Information -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-3">
+                    <small class="text-muted">
+                        Order Number
+                    </small>
+
+                    <h5 class="fw-bold">
+                        #{{ order.id }}
+                    </h5>
+                </div>
+
+
+                <div class="col-md-3">
+                    <small class="text-muted">
+                        Order Date
+                    </small>
+
+                    <h6>
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </h6>
+                </div>
+
+
+                <div class="col-md-3">
+                    <small class="text-muted">
+                        Status
+                    </small>
+
+                    <div class="mt-1">
+
+                        {% if order.status == 'Confirmed' %}
+
+                            <span class="badge bg-success">
+                                {{ order.status }}
+                            </span>
+
+                        {% elif order.status == 'Pending' %}
+
+                            <span class="badge bg-warning text-dark">
+                                {{ order.status }}
+                            </span>
+
+                        {% elif order.status == 'Cancelled' %}
+
+                            <span class="badge bg-danger">
+                                {{ order.status }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-primary">
+                                {{ order.status }}
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <small class="text-muted">
+                        Total Amount
+                    </small>
+
+                    <h5 class="fw-bold">
+                        ₹{{ order.total_amount }}
+                    </h5>
+
+                </div>
+
+            </div>
+
+        </div>
+
+            <!-- Payment Information -->
+            <hr class="my-4">
+
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-credit-card"></i>
+                Payment Information
+            </h5>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted d-block">
+                        Payment Method
+                    </small>
+
+                    <strong>
+                        {% if order.payment_method == 'COD' %}
+                            Cash on Delivery
+                        {% elif order.demo_payment_method == 'UPI' %}
+                            UPI Apps (Demo)
+                        {% elif order.demo_payment_method == 'QR' %}
+                            QR Code (Demo)
+                        {% elif order.demo_payment_method == 'CARD' %}
+                            Debit / Credit Card (Demo)
+                        {% elif order.demo_payment_method == 'NETBANKING' %}
+                            Net Banking (Demo)
+                        {% else %}
+                            {{ order.get_payment_method_display }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted d-block">
+                        Payment Status
+                    </small>
+
+                    {% if order.payment_status == 'Paid' %}
+                        <span class="badge bg-success">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    {% elif order.payment_status == 'Pending' %}
+                        <span class="badge bg-warning text-dark">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    {% elif order.payment_status == 'Failed' %}
+                        <span class="badge bg-danger">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    {% elif order.payment_status == 'Cancelled' %}
+                        <span class="badge bg-secondary">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+    </div>
+
+    {% if order.status == 'Pending' or order.status == 'Confirmed' %}
+        {% if order.cancellation_status == 'None' or order.cancellation_status == 'Rejected' %}
+            <form method="POST"
+                action="{% url 'cancel_order' order.id %}"
+                onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    Cancel Order
+                </button>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    <!-- Ordered Products -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-box-seam"></i>
+                Ordered Products
+            </h5>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% for item in order_items %}
+
+            <div class="p-3 border-bottom">
+
+                <div class="row align-items-center">
+
+                    <!-- Product Image -->
+                    <div class="col-md-2 text-center">
+
+                        {% if item.product.image %}
+
+                            <img src="{{ item.product.image.url }}"
+                                 alt="{{ item.product.name }}"
+                                 style="width:80px;
+                                        height:80px;
+                                        object-fit:cover;
+                                        border-radius:8px;">
+
+                        {% elif item.product.static_image %}
+
+                            <img src="{{ item.product.static_image }}"
+                                 alt="{{ item.product.name }}"
+                                 style="width:80px;
+                                        height:80px;
+                                        object-fit:cover;
+                                        border-radius:8px;">
+
+                        {% else %}
+
+                            <i class="bi bi-image text-muted"
+                               style="font-size:50px;">
+                            </i>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Product Name -->
+                    <div class="col-md-4">
+
+                        <h6 class="fw-bold mb-1">
+                            {{ item.product.name }}
+                        </h6>
+
+                        <small class="text-muted">
+                            {{ item.product.category }}
+                        </small>
+
+                    </div>
+
+
+                    <!-- Quantity -->
+                    <div class="col-md-2">
+
+                        <small class="text-muted d-block">
+                            Quantity
+                        </small>
+
+                        <strong>
+                            {{ item.quantity }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- Price -->
+                    <div class="col-md-2">
+
+                        <small class="text-muted d-block">
+                            Price
+                        </small>
+
+                        <strong>
+                            ₹{{ item.price }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- Subtotal -->
+                    <div class="col-md-2 text-md-end">
+
+                        <small class="text-muted d-block">
+                            Subtotal
+                        </small>
+
+                        <strong>
+                            ₹{{ item.subtotal }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="text-center p-5">
+
+                <i class="bi bi-box-seam text-muted"
+                   style="font-size:50px;">
+                </i>
+
+                <p class="text-muted mt-3 mb-0">
+                    No products found for this order.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- Total -->
+        <div class="card-footer bg-white">
+
+            <div class="d-flex justify-content-end align-items-center">
+
+                <span class="fw-bold me-3">
+                    Order Total:
+                </span>
+
+                <span class="fs-5 fw-bold text-success">
+                    ₹{{ order.total_amount }}
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

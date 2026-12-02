@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories | Enterprise Inventory{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Categories</h1>
+        <p>Manage and view your product categories.</p>
+    </div>
+
+    <a href="{% url 'add_product' %}" class="btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        Add Product
+    </a>
+</div>
+
+
+<div class="category-grid">
+
+    {% for category in categories %}
+
+    <div class="category-card">
+
+        <div class="category-icon">
+            <i class="bi bi-grid-3x3-gap"></i>
+        </div>
+
+        <div class="category-info">
+            <h3>{{ category.name }}</h3>
+
+            <p>
+                Product category
+            </p>
+        </div>
+
+        <a
+            href="{% url 'category_products' category.id %}"
+            class="category-btn"
+        >
+            View Products
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+    {% empty %}
+
+    <div class="empty-category">
+        <i class="bi bi-folder-x"></i>
+        <h3>No Categories Found</h3>
+        <p>There are currently no product categories available.</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<style>
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.page-header p {
+    margin-top: 6px;
+    color: #6b7280;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+
+.category-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 22px;
+    transition: 0.2s;
+}
+
+.category-card:hover {
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+
+.category-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+
+.category-info h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.category-info p {
+    color: #6b7280;
+    font-size: 13px;
+    margin: 6px 0 18px;
+}
+
+
+.category-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #2563eb;
+    border: 1px solid #2563eb;
+    padding: 7px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.category-btn:hover {
+    background: #2563eb;
+    color: white;
+}
+
+
+.empty-category {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+}
+
+.empty-category i {
+    font-size: 45px;
+    color: #9ca3af;
+}
+
+.empty-category h3 {
+    margin: 15px 0 5px;
+}
+
+.empty-category p {
+    color: #6b7280;
+}
+
+
+@media (max-width: 900px) {
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+}
+
+</style>
+
+{% endblock %}

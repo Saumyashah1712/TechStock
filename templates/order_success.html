@@ -1,0 +1,260 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed | Enterprise Inventory{% endblock %}
+
+{% block content %}
+<div class="container py-5 order-confirmation-page">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+
+            <div class="order-confirmation-card">
+
+                <!-- Success Header -->
+                <section class="order-success-header">
+                    <div class="order-success-icon">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+
+                    <span class="order-success-eyebrow">ORDER PLACEMENT</span>
+                    <h1>Order Confirmed!</h1>
+                    <p>
+                        Thank you for your purchase. Your order has been
+                        placed successfully.
+                    </p>
+
+                    <div class="order-number-pill">
+                        <i class="bi bi-receipt"></i>
+                        Order #{{ order.id }}
+                    </div>
+                </section>
+
+                <!-- Order Information -->
+                <section class="order-section">
+                    <div class="order-section-heading">
+                        <span class="order-section-icon">
+                            <i class="bi bi-clipboard2-check"></i>
+                        </span>
+                        <div>
+                            <h2>Order Information</h2>
+                            <p>Your order and payment summary</p>
+                        </div>
+                    </div>
+
+                    <div class="order-info-grid">
+
+                        <div class="order-info-item">
+                            <span class="order-info-label">Order Number</span>
+                            <strong>#{{ order.id }}</strong>
+                        </div>
+
+                        <div class="order-info-item">
+                            <span class="order-info-label">Order Date</span>
+                            <strong>
+                                {{ order.created_at|date:"d M Y, h:i A" }}
+                            </strong>
+                        </div>
+
+                        <div class="order-info-item">
+                            <span class="order-info-label">Order Status</span>
+                            <div>
+                                <span class="order-status-badge">
+                                    {{ order.status }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="order-info-item">
+                            <span class="order-info-label">Payment Method</span>
+                            <strong>
+                                {% if order.payment_method == 'COD' %}
+                                    Cash on Delivery
+                                {% elif order.payment_method == 'ONLINE' %}
+                                    Online Payment
+                                {% else %}
+                                    {{ order.payment_method }}
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="order-info-item">
+                            <span class="order-info-label">Payment Status</span>
+                            <div>
+                                {% if order.payment_status == 'Paid' %}
+                                    <span class="order-payment-badge paid">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Paid
+                                    </span>
+                                {% elif order.payment_status == 'Pending' %}
+                                    <span class="order-payment-badge pending">
+                                        <i class="bi bi-clock-fill"></i>
+                                        Pending
+                                    </span>
+                                {% else %}
+                                    <span class="order-payment-badge other">
+                                        {{ order.payment_status }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="order-info-item order-total-item">
+                            <span class="order-info-label">Total Amount</span>
+                            <strong>
+                                ₹{{ order.total_amount|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Delivery Details -->
+                <section class="order-section">
+                    <div class="order-section-heading">
+                        <span class="order-section-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </span>
+                        <div>
+                            <h2>Delivery Details</h2>
+                            <p>Shipping information for this order</p>
+                        </div>
+                    </div>
+
+                    <div class="order-delivery-card">
+                        <div class="order-delivery-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+
+                        <div class="order-delivery-content">
+                            <strong class="order-delivery-name">
+                                {{ order.delivery_name|default:order.user.username }}
+                            </strong>
+
+                            {% if order.delivery_phone %}
+                                <div class="order-delivery-line">
+                                    <i class="bi bi-telephone"></i>
+                                    <span>{{ order.delivery_phone }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if order.delivery_address %}
+                                <div class="order-delivery-line">
+                                    <i class="bi bi-house-door"></i>
+                                    <span>{{ order.delivery_address }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if order.delivery_city or order.delivery_state or order.delivery_postal_code %}
+                                <div class="order-delivery-line">
+                                    <i class="bi bi-pin-map"></i>
+                                    <span>
+                                        {% if order.delivery_city %}
+                                            {{ order.delivery_city }}
+                                        {% endif %}
+
+                                        {% if order.delivery_state %}
+                                            {% if order.delivery_city %}, {% endif %}
+                                            {{ order.delivery_state }}
+                                        {% endif %}
+
+                                        {% if order.delivery_postal_code %}
+                                            - {{ order.delivery_postal_code }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Ordered Products -->
+                <section class="order-section">
+                    <div class="order-section-heading">
+                        <span class="order-section-icon">
+                            <i class="bi bi-bag-check"></i>
+                        </span>
+                        <div>
+                            <h2>Items Ordered</h2>
+                            <p>Review the products included in your order</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive order-table-wrapper">
+                        <table class="table order-items-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-end">Unit Price</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in order.items.all %}
+                                    <tr>
+                                        <td>
+                                            <div class="order-product-name">
+                                                <i class="bi bi-box-seam"></i>
+                                                <span>{{ item.product.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="order-quantity">
+                                                {{ item.quantity }}
+                                            </span>
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            ₹{{ item.price|floatformat:2 }}
+                                        </td>
+                                        <td class="text-end text-nowrap order-subtotal">
+                                            ₹{{ item.subtotal|floatformat:2 }}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4">
+                                            No order items found.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end">
+                                        Total Payable
+                                    </td>
+                                    <td class="text-end order-table-total">
+                                        ₹{{ order.total_amount|floatformat:2 }}
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Footer Actions -->
+                <div class="order-confirmation-actions">
+                    <a href="{% url 'my_orders' %}" class="btn order-primary-btn">
+                        <i class="bi bi-box-seam"></i>
+                        View My Orders
+                    </a>
+
+                    <a href="{% url 'dashboard' %}" class="btn order-secondary-btn">
+                        <i class="bi bi-house-door"></i>
+                        Back to Dashboard
+                    </a>
+                </div>
+
+                <p class="order-footer-note">
+                    <i class="bi bi-shield-check"></i>
+                    Please keep your order number for future reference.
+                </p>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

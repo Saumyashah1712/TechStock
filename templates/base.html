@@ -1,0 +1,445 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>{% block title %}TechStock{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+    .topbar .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Cart Button */
+    .topbar .topbar-right .cart-nav-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+
+        padding: 10px 16px !important;
+
+        background: #0d6efd !important;
+        color: #ffffff !important;
+
+        border: 1px solid #0d6efd !important;
+        border-radius: 8px !important;
+
+        text-decoration: none !important;
+
+        font-size: 15px;
+        font-weight: 500;
+
+        transition: all 0.2s ease;
+    }
+
+    /* Different color for My Orders */
+    .topbar .topbar-right a[href*="my-orders"] {
+        background: #6f42c1 !important;
+        border-color: #6f42c1 !important;
+        color: #ffffff !important;
+    }
+
+    /* Cart hover */
+    .topbar .topbar-right a[href*="cart"] {
+        background: #0d6efd !important;
+        border-color: #0d6efd !important;
+    }
+
+    .topbar .topbar-right a[href*="cart"]:hover {
+        background: #0b5ed7 !important;
+        border-color: #0b5ed7 !important;
+    }
+
+    /* My Orders hover */
+    .topbar .topbar-right a[href*="my-orders"]:hover {
+        background: #59359a !important;
+        border-color: #59359a !important;
+    }
+
+    /* Cart count */
+    .topbar .topbar-right .cart-count {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+
+        border-radius: 50px;
+
+        background: #dc3545 !important;
+        color: white !important;
+
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* Company Logo */
+.logo {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    height: 70px !important;
+    overflow: hidden !important;
+}
+
+.logo img {
+    width: 42px !important;
+    height: 42px !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    object-fit: contain !important;
+    border-radius: 8px !important;
+    display: block !important;
+}
+
+.logo span {
+    font-size: 21x !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+}
+
+.brand-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none !important;
+    color: inherit;
+}
+
+.brand-link img {
+    width: 53px;
+    height: 53px;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: block;
+}
+
+.brand-link span {
+    display: inline-block;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.brand-link:hover {
+    text-decoration: none !important;
+    color: inherit;
+
+}
+</style>
+
+</head>
+
+<body>
+
+{% if user.is_authenticated %}
+
+<!-- =====================================
+     DASHBOARD LAYOUT
+===================================== -->
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <!-- Logo -->
+        <div class="logo">
+            
+            <a href="{% url 'dashboard' %}" class="brand-link">
+                <img src="{% static 'assets/company_logo.png' %}" alt="Company Logo">
+                <span>TechStock</span>
+            </a>
+        </div>
+
+
+        <!-- Main Navigation -->
+        <div class="sidebar-section">
+
+            <p class="sidebar-heading">MAIN</p>
+
+            <a href="{% url 'dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+
+        </div>
+
+
+        <!-- Inventory Navigation -->
+        <div class="sidebar-section">
+
+            <p class="sidebar-heading">INVENTORY</p>
+
+            <a href="{% url 'product_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
+                <i class="bi bi-box-seam"></i>
+                <span>Products</span>
+            </a>
+
+             <a href="{% url 'wishlist' %}"
+   class="sidebar-link {% if request.resolver_match.url_name == 'wishlist' %}active{% endif %}">
+
+    <i class="bi bi-heart"></i>
+    <span>Wishlist</span>
+
+</a>
+
+            <a href="{% url 'cart' %}" class="sidebar-link">
+                <i class="bi bi-cart3"></i>
+                <span>Shopping Cart</span>
+            </a>
+
+            <a href="{% url 'category_list' %}#categories" class="sidebar-link" onclick="setActiveMenu(this)">
+                <i class="bi bi-grid-3x3-gap"></i>
+                <span>Categories</span>
+            </a>
+
+            <a href="{% url 'vendor_list' %}#vendors" class="sidebar-link" onclick="setActiveMenu(this)">
+                <i class="bi bi-building"></i>
+                <span>Vendors</span>
+            </a>
+
+        </div>
+
+
+        <!-- Management Navigation -->
+        <div class="sidebar-section">
+
+            <p class="sidebar-heading">MANAGEMENT</p>
+
+            <a href="{% url 'add_product' %}" class="sidebar-link">
+                <i class="bi bi-plus-circle"></i>
+                <span>Add Product</span>
+            </a>
+
+            <a href="{% url 'admin:index' %}" class="sidebar-link">
+                <i class="bi bi-gear"></i>
+                <span>Administration</span>
+            </a>
+
+        </div>
+        
+        <!-- My Account Navigation -->
+<div class="sidebar-section">
+
+    <p class="sidebar-heading">ACCOUNT</p>
+
+    <a href="{% url 'account_dashboard' %}"
+       class="sidebar-link {% if request.resolver_match.url_name == 'account_dashboard' %}active{% endif %}">
+
+        <i class="bi bi-person-circle"></i>
+        <span>My Account</span>
+
+    </a>
+
+</div>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+
+            <div class="sidebar-user-icon">
+                <i class="bi bi-person-circle"></i>
+            </div>
+
+            <div class="sidebar-user-info">
+                <strong>{{ user.username }}</strong>
+                <small>Administrator</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-area">
+
+        <!-- TOP NAVIGATION -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="sidebar-toggle"
+                        id="sidebarToggle"
+                        type="button">
+
+                    <i class="bi bi-list"></i>
+
+                </button>
+
+                <div class="topbar-greeting">
+
+                    <i class="bi bi-sun"></i>
+
+                    <span>Hello, {{ user.username }}!</span>
+
+                </div>
+
+            </div>
+
+
+            <div class="topbar-right">
+
+                <!-- Shopping Cart -->
+                <a href="{% url 'cart' %}" class="cart-nav-btn">
+
+                    <i class="bi bi-cart3"></i>
+
+                    <span>Cart</span>
+
+                    {% if cart_count > 0 %}
+                        <span class="cart-count">
+                            {{ cart_count }}
+                        </span>
+                    {% endif %}
+
+                </a>
+
+                {% comment %} <a href="{% url 'my_orders' %}" class="cart-nav-btn">
+                    <i class="bi bi-box-seam"></i>
+                    <span>My Orders</span>
+                </a> {% endcomment %}
+
+                <!-- Logout -->
+                <form method="POST" action="{% url 'logout' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="logout-btn">
+
+                        <i class="bi bi-box-arrow-right"></i>
+
+                        Logout
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <main class="page-content">
+
+{% else %}
+
+<!-- =====================================
+     LOGIN AND REGISTRATION LAYOUT
+===================================== -->
+
+<main class="auth-page">
+
+{% endif %}
+
+
+<!-- =====================================
+     DJANGO MESSAGES
+===================================== -->
+
+{% if messages %}
+
+    {% for message in messages %}
+
+        <div class="alert alert-info alert-dismissible fade show"
+             role="alert">
+
+            {{ message }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+
+<!-- =====================================
+     PAGE CONTENT BLOCK
+     Keep this block only once!
+===================================== -->
+
+{% block content %}
+{% endblock %}
+
+
+<!-- Close Layout -->
+{% if user.is_authenticated %}
+
+        </main>
+
+    </div>
+
+</div>
+
+{% else %}
+
+</main>
+
+{% endif %}
+
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- Sidebar Toggle -->
+<script>
+
+    // Sidebar toggle
+    const sidebarToggle = document.getElementById('sidebarToggle');
+
+    if (sidebarToggle) {
+
+        sidebarToggle.addEventListener('click', function () {
+
+            document.querySelector('.sidebar').classList.toggle('sidebar-open');
+
+        });
+
+    }
+
+
+    // Active sidebar menu
+    function setActiveMenu(element) {
+
+        document.querySelectorAll('.sidebar-link').forEach(function(link) {
+
+            link.classList.remove('active');
+
+        });
+
+        element.classList.add('active');
+
+    }
+
+</script>
+
+</body>
+</html>

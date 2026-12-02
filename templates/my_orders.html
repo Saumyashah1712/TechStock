@@ -1,0 +1,149 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">My Orders</h2>
+            <p class="text-muted mb-0">
+                View your previous orders and their status.
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i>
+            Dashboard
+        </a>
+    </div>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+
+                    <div class="row align-items-center">
+
+                        <!-- Order Number -->
+                        <div class="col-md-2">
+                            <small class="text-muted">Order Number</small>
+                            <h5 class="fw-bold mb-0">#{{ order.id }}</h5>
+                        </div>
+
+                        <!-- Order Date -->
+                        <div class="col-md-2">
+                            <small class="text-muted">Order Date</small>
+                            <p class="mb-0">
+                                {{ order.created_at|date:"d M Y, h:i A" }}
+                            </p>
+                        </div>
+
+                        <!-- Order Status -->
+                        <div class="col-md-2">
+                            <small class="text-muted">Order Status</small>
+                            <p class="mb-0 mt-1">
+                                {% if order.status == 'Confirmed' %}
+                                    <span class="badge bg-success">{{ order.status }}</span>
+                                {% elif order.status == 'Pending' %}
+                                    <span class="badge bg-warning text-dark">{{ order.status }}</span>
+                                {% elif order.status == 'Cancelled' %}
+                                    <span class="badge bg-danger">{{ order.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-primary">{{ order.status }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="col-md-2">
+                            <small class="text-muted">Payment Method</small>
+                            <p class="mb-1 mt-1">
+                                {% if order.payment_method == 'COD' %}
+                                    Cash on Delivery
+                                {% elif order.demo_payment_method == 'UPI' %}
+                                    UPI Apps (Demo)
+                                {% elif order.demo_payment_method == 'QR' %}
+                                    QR Code (Demo)
+                                {% elif order.demo_payment_method == 'CARD' %}
+                                    Card (Demo)
+                                {% elif order.demo_payment_method == 'NETBANKING' %}
+                                    Net Banking (Demo)
+                                {% else %}
+                                    {{ order.get_payment_method_display }}
+                                {% endif %}
+                            </p>
+
+                            <!-- Payment Status -->
+                            {% if order.payment_status == 'Paid' %}
+                                <span class="badge bg-success">Paid</span>
+                            {% elif order.payment_status == 'Pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif order.payment_status == 'Failed' %}
+                                <span class="badge bg-danger">Failed</span>
+                            {% elif order.payment_status == 'Cancelled' %}
+                                <span class="badge bg-secondary">Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    {{ order.get_payment_status_display }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Total -->
+                        <div class="col-md-2">
+                            <small class="text-muted">Total</small>
+                            <h6 class="fw-bold mb-0">
+                                ₹{{ order.total_amount }}
+                            </h6>
+                        </div>
+
+                        <!-- View Order -->
+                        <div class="col-md-2 text-md-end mt-3 mt-md-0">
+                            <a href="{% url 'order_detail' order.id %}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                                View Order
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <!-- Empty Orders -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center p-5">
+
+                <i class="bi bi-box-seam text-muted"
+                   style="font-size: 60px;">
+                </i>
+
+                <h4 class="mt-3">No Orders Yet</h4>
+
+                <p class="text-muted">
+                    You haven't placed any orders yet.
+                </p>
+
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                    <i class="bi bi-shop"></i>
+                    Continue Shopping
+                </a>
+
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
